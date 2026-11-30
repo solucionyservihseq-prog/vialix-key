@@ -24,6 +24,8 @@ const ModTelemetria = (() => {
     wakeLock: null,
     sesionMostrada: null
   };
+  // v1.12.3: velocidad por GPS para medir solo con el vehículo en movimiento
+  const g = { filtro: false, id: null, vigila: null, ultimaFix: 0, previa: null, enMov: false, desdeAlto: null, desdeBajo: null };
   const esc = (t) => PruebasComun.esc(t);
   const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };
@@ -173,6 +175,8 @@ const ModTelemetria = (() => {
     b.procesador = Chasis.crearProcesador(C(), b.calib, { alAlerta: mostrarAlerta });
     $("#telb-demo-aviso").classList.toggle("hidden", !demo);
     $("#telb-contadores").innerHTML = "";
+    iniciarGPS(demo);   // v1.12.3: mide solo con el vehículo en movimiento
+    b.sesion.filtro_movimiento = g.filtro;
     showView("view-telb-medir");
     pantallaEncendida();
     getGeo().then((geo) => {
@@ -187,14 +191,113 @@ const ModTelemetria = (() => {
     // Tiempo relativo al inicio de la medición: así quedan los eventos y las muestras
     const rel = { ...l, t: l.t - b.t0 };
     b.procesador.procesar(rel);
-    if (b.procesador.tocaMuestra(rel.t)) b.sesion.muestras.push(b.procesador.muestra(rel.t));
+    // En pausa (detenido o a pie) no se guardan muestras
+    if (b.procesador.estado().activo && b.procesador.tocaMuestra(rel.t)) b.sesion.muestras.push(b.procesador.muestra(rel.t));
+  }
+
+  /* ---------- Solo se mide en movimiento (GPS) ---------- */
+
+  function distanciaM(a, c) {
+    const R = 6371000, rad = Math.PI / 180;
+    const dLat = (c.lat - a.lat) * rad, dLng = (c.lng - a.lng) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(c.lat * rad) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  function mostrarEstadoMovimiento(texto, clase) {
+    const el = $("#telb-estado");
+    el.textContent = texto;
+    el.className = `pildora ${clase}`;
+    el.classList.remove("hidden");
+  }
+
+  function cambiarMovimiento(enMov) {
+    g.enMov = enMov;
+    g.desdeAlto = g.desdeBajo = null;
+    if (b.procesador) b.procesador.fijarActivo(enMov);
+    if (enMov) mostrarEstadoMovimiento("▶️ Midiendo · en movimiento", "nivel-bajo");
+    else mostrarEstadoMovimiento("⏸️ En pausa · detenido o a pie. Se retoma al avanzar", "nivel-medio");
+  }
+
+  // Aplica la velocidad (m/s) con histéresis: así un semáforo corto, una frenada hasta
+  // detenerse o un error puntual del GPS no prenden ni apagan la medición.
+  function evaluarVelocidad(v, t) {
+    const P = C();
+    if (!g.enMov) {
+      if (v >= P.VEL_INICIO_MOVIMIENTO_MS) {
+        if (g.desdeAlto == null) g.desdeAlto = t;
+        if (t - g.desdeAlto >= P.INICIO_TRAS_SEG * 1000) cambiarMovimiento(true);
+      } else g.desdeAlto = null;
+    } else if (v < P.VEL_PAUSA_MS) {
+      if (g.desdeBajo == null) g.desdeBajo = t;
+      if (t - g.desdeBajo >= P.PAUSA_TRAS_SEG * 1000) cambiarMovimiento(false);
+    } else g.desdeBajo = null;
+  }
+
+  function alPosicionGPS(pos) {
+    const c = pos.coords;
+    let v = c.speed;   // m/s; algunos celulares no lo entregan
+    const actual = { lat: c.latitude, lng: c.longitude, ts: pos.timestamp };
+    if ((v == null || Number.isNaN(v)) && g.previa && (c.accuracy == null || c.accuracy <= 30)) {
+      const dt = (actual.ts - g.previa.ts) / 1000;
+      if (dt >= 0.5) v = distanciaM(g.previa, actual) / dt;
+    }
+    g.previa = actual;
+    if (v == null || Number.isNaN(v)) return;
+    g.ultimaFix = performance.now();
+    evaluarVelocidad(v, g.ultimaFix);
+  }
+
+  function alErrorGPS(err) {
+    // Sin permiso: no se puede filtrar. Se mide todo el recorrido y se deja constancia.
+    if (err && err.code === 1) {
+      detenerGPS();
+      g.filtro = false;
+      if (b.sesion) b.sesion.filtro_movimiento = false;
+      if (b.procesador) b.procesador.fijarActivo(true);
+      mostrarEstadoMovimiento("📍 Sin GPS: se mide todo el recorrido", "nivel-medio");
+    }
+  }
+
+  function iniciarGPS(demo) {
+    detenerGPS();
+    g.filtro = !demo && C().FILTRO_MOVIMIENTO && !!navigator.geolocation;
+    g.enMov = false;
+    g.ultimaFix = performance.now();
+    g.previa = null;
+    g.desdeAlto = g.desdeBajo = null;
+    if (!g.filtro) {
+      $("#telb-estado").classList.add("hidden");
+      return;
+    }
+    b.procesador.fijarActivo(false);   // hasta confirmar que avanza
+    mostrarEstadoMovimiento("⏸️ Esperando movimiento · empieza a medir al avanzar", "nivel-medio");
+    try {
+      g.id = navigator.geolocation.watchPosition(alPosicionGPS, alErrorGPS, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+    } catch (e) {
+      alErrorGPS({ code: 1 });
+      return;
+    }
+    // Sin señal de GPS por mucho tiempo (túnel, sótano): pausa
+    g.vigila = setInterval(() => {
+      if (g.enMov && performance.now() - g.ultimaFix > C().GPS_SIN_SENAL_SEG * 1000) cambiarMovimiento(false);
+    }, 2000);
+  }
+
+  function detenerGPS() {
+    if (g.id != null && navigator.geolocation) { try { navigator.geolocation.clearWatch(g.id); } catch (e) { /* nada */ } }
+    g.id = null;
+    clearInterval(g.vigila);
+    g.vigila = null;
   }
 
   // Pantalla mínima: el conductor NO debe mirar el celular mientras conduce
   function actualizarPantalla() {
     if (!b.sesion) return;
-    $("#telb-tiempo").textContent = Analisis.fmtDuracion((performance.now() - b.t0) / 1000);
-    const ev = b.procesador.estado().eventos;
+    // Con filtro de movimiento, el cronómetro cuenta solo el tiempo en movimiento
+    const est = b.procesador.estado();
+    $("#telb-tiempo").textContent = Analisis.fmtDuracion(g.filtro ? est.tTotal : (performance.now() - b.t0) / 1000);
+    const ev = est.eventos;
     const n = (tipo) => ev.filter((e) => e.tipo === tipo).length;
     $("#telb-contadores").innerHTML = [
       ["Frenadas", n("frenada_brusca")],
@@ -226,6 +329,7 @@ const ModTelemetria = (() => {
   async function detenerB() {
     if (!b.sesion) return;
     clearInterval(b.reloj);
+    detenerGPS();
     Chasis.detener();
     if (b.wakeLock) b.wakeLock.release().catch(() => {});
     b.wakeLock = null;
@@ -238,7 +342,7 @@ const ModTelemetria = (() => {
     PruebasComun.enCurso(false);
 
     if (sesion.muestras.length < 2) {
-      alert("La medición fue demasiado corta. No se guardó.");
+      alert("La medición fue demasiado corta o el vehículo no estuvo en movimiento. No se guardó.");
       prepararB(b.vehiculo);
       return;
     }

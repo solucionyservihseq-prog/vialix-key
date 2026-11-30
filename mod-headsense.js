@@ -272,14 +272,19 @@ const ModHeadsense = (() => {
     if (sesion.modo_demo) return;
     const m = sesion.metricas || {};
     const perfilB = sesion.perfil === "B";
+    // v1.12.3: con poco tiempo en movimiento, "eventos por hora" no es confiable. Se deja
+    // constancia en el indicador y solo una caída o un impacto cuentan como fuera de referencia.
+    const sinDatos = perfilB && m.datos_suficientes === false;
     const resumen = {
       perfil: sesion.perfil || "A",
       tipo_vehiculo: sesion.tipo_vehiculo || "",
       duracion_seg: m.duracion_seg,
       nivel_riesgo: m.nivel_riesgo,
-      indicador: perfilB ? `${m.eventos_por_hora} eventos/h` : `${m.pct_riesgo}% en postura de riesgo`,
+      indicador: perfilB
+        ? (sinDatos ? `datos insuficientes (${Math.round((m.tiempo_movimiento_seg || 0) / 60)} min en movimiento)` : `${m.eventos_por_hora} eventos/h`)
+        : `${m.pct_riesgo}% en postura de riesgo`,
       sesion_telemetria_id: sesion.id,
-      dentro_referencia: m.nivel_riesgo !== "alto"
+      dentro_referencia: sinDatos ? !(m.caidas || m.impactos) : m.nivel_riesgo !== "alto"
     };
     PruebasComun.registrar(PruebasComun.crearResultado("practica", new Date(sesion.inicio), resumen, []));
   }
@@ -338,7 +343,7 @@ const ModHeadsense = (() => {
       const veh = TELEMETRIA_CONFIG.VEHICULOS.find((v) => v.id === s.tipo_vehiculo);
       // Perfil A muestra % en postura de riesgo; Perfil B, el nivel de riesgo de la conducción
       const indicador = s.perfil === "B"
-        ? NIVEL[met.nivel_riesgo] || "--"
+        ? (met.datos_suficientes === false ? "Sin evaluar" : NIVEL[met.nivel_riesgo] || "--")
         : met.pct_riesgo != null ? met.pct_riesgo + "%" : "--";
       return `
         <button type="button" class="historial-item" data-id="${esc(s.id)}">

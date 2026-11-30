@@ -173,8 +173,23 @@ const TELEMETRIA_CONFIG = {
   ],
 
   PERFIL_B: {
-    FRECUENCIA_MUESTREO_HZ: 25,       // muestras guardadas por segundo (la detección usa todos los datos del sensor, ~60 Hz)
+    FRECUENCIA_MUESTREO_HZ: 10,       // muestras guardadas por segundo (la detección usa todos los datos del sensor, ~60 Hz). v1.12.3: bajó de 25 a 10 para que las mediciones largas pesen menos
     DURACION_CALIBRACION_SEG: 3,      // vehículo quieto y derecho
+
+    // v1.12.3: solo se mide con el vehículo EN MOVIMIENTO (velocidad por GPS).
+    // Si el conductor se baja y camina, o está detenido, la medición se pausa sola
+    // y se retoma al avanzar. Los impactos y las caídas se vigilan siempre.
+    FILTRO_MOVIMIENTO: true,
+    VEL_INICIO_MOVIMIENTO_MS: 3.0,    // m/s (≈ 11 km/h). Caminando no se llega a esta velocidad
+    INICIO_TRAS_SEG: 2,               // segundos sostenidos sobre esa velocidad para empezar a medir
+    VEL_PAUSA_MS: 2.0,                // m/s (≈ 7 km/h). Por debajo (detenido o a pie) se pausa
+    PAUSA_TRAS_SEG: 10,               // segundos sostenidos bajo esa velocidad para pausar (no corta frenadas hasta detenerse ni semáforos cortos)
+    GPS_SIN_SENAL_SEG: 20,            // sin señal de GPS por este tiempo → pausa (túnel, sótano)
+
+    // v1.12.3: tiempo mínimo EN MOVIMIENTO (no de reloj) para calificar el riesgo.
+    // Los eventos son poco frecuentes: con menos tiempo, "eventos por hora" no es confiable.
+    MIN_MOVIMIENTO_SEG: 3600,         // 1 h: por debajo el resultado es solo informativo ("Sin evaluar")
+    RECOMENDADO_MOVIMIENTO_SEG: 7200, // 2 h en movimiento (mejor repartidas en 2 o 3 jornadas) para una lectura estable
 
     // Frenadas y aceleraciones bruscas (fuerza G longitudinal)
     FRENADA_G: 0.40,                  // desaceleración mayor a 0,40 g

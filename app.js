@@ -438,7 +438,9 @@ async function irAPrueba() {
       const veh = TELEMETRIA_CONFIG.VEHICULOS.find((v) => v.id === hs.tipo_vehiculo);
       const met = hs.metricas || {};
       const detalle = hs.perfil === "B"
-        ? `riesgo ${{ bajo: "bajo", medio: "medio", alto: "alto" }[met.nivel_riesgo] || "--"} · ${met.eventos_por_hora ?? "--"} eventos/h`
+        ? (met.datos_suficientes === false
+          ? `sin evaluar · solo ${Math.round((met.tiempo_movimiento_seg || 0) / 60)} min en movimiento`
+          : `riesgo ${{ bajo: "bajo", medio: "medio", alto: "alto" }[met.nivel_riesgo] || "--"} · ${met.eventos_por_hora ?? "--"} eventos/h`)
         : `${met.pct_riesgo ?? "--"}% en postura de riesgo`;
       estado($("#estado-headsense"), `${veh ? veh.icono + " " : ""}Última medición: ${new Date(hs.inicio).toLocaleDateString()} · ${detalle}`, null);
     }

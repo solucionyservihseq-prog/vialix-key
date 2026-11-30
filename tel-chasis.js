@@ -75,7 +75,10 @@ const Chasis = (() => {
       frenada: null, aceleracion: null, inclinacion: null, caida: null,
       zig: [],                          // cambios de lado recientes
       rollMax: 0, rollMin: 0, gLongMax: 0, gLongMin: 0, gLatMax: 0, gPicoMax: 0,
-      tInclinacion: 0, tTotal: 0
+      tInclinacion: 0,
+      tTotal: 0,      // segundos EN MOVIMIENTO (v1.12.3: la base de "eventos por hora")
+      tPausa: 0,      // segundos en pausa (detenido o a pie)
+      activo: true    // false = pausa: no cuenta eventos ni tiempo (impactos y caídas siguen vigilados)
     };
 
     const filtro = (previo, nuevo, dt, tau) => previo + (nuevo - previo) * Math.min(1, dt / tau);
@@ -123,12 +126,16 @@ const Chasis = (() => {
 
       if (dt === 0) return e;
       const t = l.t;
-      e.tTotal += dt;
-      e.rollMax = Math.max(e.rollMax, e.roll);
-      e.rollMin = Math.min(e.rollMin, e.roll);
-      e.gLongMax = Math.max(e.gLongMax, e.gLong);
-      e.gLongMin = Math.min(e.gLongMin, e.gLong);
-      e.gLatMax = Math.max(e.gLatMax, Math.abs(e.gLat));
+      if (e.activo) {
+        e.tTotal += dt;
+        e.rollMax = Math.max(e.rollMax, e.roll);
+        e.rollMin = Math.min(e.rollMin, e.roll);
+        e.gLongMax = Math.max(e.gLongMax, e.gLong);
+        e.gLongMin = Math.min(e.gLongMin, e.gLong);
+        e.gLatMax = Math.max(e.gLatMax, Math.abs(e.gLat));
+      } else {
+        e.tPausa += dt;
+      }
 
       // Frenada / aceleración brusca: sostenidas DURACION_MIN_MS
       const tramo = (clave, activo, valor, tipo) => {
@@ -140,12 +147,12 @@ const Chasis = (() => {
           e[clave] = null;
         }
       };
-      tramo("frenada", e.gLong < -C.FRENADA_G, -e.gLong, "frenada_brusca");
-      tramo("aceleracion", e.gLong > C.ACELERACION_G, e.gLong, "aceleracion_brusca");
+      tramo("frenada", e.activo && e.gLong < -C.FRENADA_G, -e.gLong, "frenada_brusca");
+      tramo("aceleracion", e.activo && e.gLong > C.ACELERACION_G, e.gLong, "aceleracion_brusca");
 
       // Inclinación extrema en curva
       const absRoll = Math.abs(e.roll);
-      if (absRoll > C.INCLINACION_MAX_GRADOS && absRoll < C.CAIDA_INCLINACION_GRADOS) {
+      if (e.activo && absRoll > C.INCLINACION_MAX_GRADOS && absRoll < C.CAIDA_INCLINACION_GRADOS) {
         e.tInclinacion += dt;
         if (!e.inclinacion) e.inclinacion = { desde: t, pico: e.roll };
         else if (absRoll > Math.abs(e.inclinacion.pico)) e.inclinacion.pico = e.roll;
@@ -157,7 +164,7 @@ const Chasis = (() => {
       }
 
       // Zigzag: giros rápidos alternados con fuerza lateral
-      if (Math.abs(e.yaw) > C.ZIGZAG_VEL_GIRO_GPS && Math.abs(e.gLat) > C.ZIGZAG_ACEL_LATERAL_G) {
+      if (e.activo && Math.abs(e.yaw) > C.ZIGZAG_VEL_GIRO_GPS && Math.abs(e.gLat) > C.ZIGZAG_ACEL_LATERAL_G) {
         const lado = Math.sign(e.yaw);
         const ult = e.zig[e.zig.length - 1];
         if (!ult || ult.lado !== lado) e.zig.push({ t, lado });
@@ -201,7 +208,13 @@ const Chasis = (() => {
       return true;
     }
 
-    return { procesar, muestra, tocaMuestra, estado: () => e };
+    // v1.12.3: el módulo activa o pausa la medición según la velocidad por GPS
+    function fijarActivo(valor) {
+      e.activo = !!valor;
+      if (!e.activo) { e.zig = []; }
+    }
+
+    return { procesar, muestra, tocaMuestra, fijarActivo, estado: () => e };
   }
 
   /* ---------- Sensor (DeviceMotionEvent) ---------- */
@@ -347,7 +360,12 @@ const Chasis = (() => {
       eventos: estado.eventos.slice()
     };
     const ponderados = m.frenadas_bruscas + m.aceleraciones_bruscas + m.inclinaciones_extremas + 2 * m.zigzags;
-    const horas = duracion / 3600;
+    // v1.12.3: la base es el tiempo EN MOVIMIENTO, no el de reloj (se excluyen paradas y tramos a pie)
+    const tMov = estado.tTotal || 0;
+    m.tiempo_movimiento_seg = r1(tMov);
+    m.tiempo_pausa_seg = r1(estado.tPausa || 0);
+    m.datos_suficientes = tMov >= C.MIN_MOVIMIENTO_SEG;
+    const horas = tMov / 3600;
     m.eventos_por_hora = horas > 0 ? r1(ponderados / horas) : 0;
     m.nivel_riesgo = m.caidas || m.impactos ? "alto"
       : m.eventos_por_hora >= C.NIVEL_ALTO_EVENTOS_HORA ? "alto"
@@ -446,6 +464,12 @@ const Chasis = (() => {
     const veh = TELEMETRIA_CONFIG.VEHICULOS.find((v) => v.id === sesion.tipo_vehiculo) || { icono: "🏍️", nombre: "Dos ruedas" };
     const dur = (s) => { s = Math.round(s); const mm = Math.floor(s / 60), ss = s % 60; return `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`; };
     const recs = recomendaciones(m, sesion.tipo_vehiculo);
+    // v1.12.3: sin tiempo suficiente en movimiento, "eventos por hora" no es confiable.
+    // Las sesiones anteriores no traen este dato y se muestran como antes.
+    const poco = m.datos_suficientes === false;
+    const tMov = m.tiempo_movimiento_seg != null ? m.tiempo_movimiento_seg : m.duracion_seg;
+    const CB = TELEMETRIA_CONFIG.PERFIL_B;
+    const minFalta = Math.max(1, Math.ceil((CB.MIN_MOVIMIENTO_SEG - tMov) / 60));
     const eventos = (m.eventos || []).map((ev) =>
       `<li><span>${dur(ev.t / 1000)}</span> ${esc(NOMBRES_EVENTO[ev.tipo] || ev.tipo)}${ev.lado ? " · " + ev.lado : ""} <strong>${esc(ev.valor)} ${UNIDAD_EVENTO[ev.tipo] || ""}</strong></li>`).join("");
     cont.innerHTML = `
@@ -455,11 +479,14 @@ const Chasis = (() => {
         <p class="resumen-meta">${esc(sesion.usuario || "")}${sesion.placa ? ` · ${esc(sesion.placa)}` : ""}${sesion.modo_demo ? " · <strong>Datos de demostración</strong>" : ""}</p>
       </div>
       <div class="kpis">
-        <div class="kpi"><span class="kpi-valor">${dur(m.duracion_seg)}</span><span class="kpi-nombre">Duración</span></div>
-        <div class="kpi nivel-${m.nivel_riesgo}"><span class="kpi-valor">${NIVELES[m.nivel_riesgo]}</span><span class="kpi-nombre">Nivel de riesgo · ${m.eventos_por_hora} eventos/h</span></div>
+        <div class="kpi"><span class="kpi-valor">${dur(tMov)}</span><span class="kpi-nombre">En movimiento${m.tiempo_pausa_seg > 0 ? ` · ${dur(m.tiempo_pausa_seg)} en pausa` : ""}</span></div>
+        ${poco
+          ? `<div class="kpi"><span class="kpi-valor">Sin evaluar</span><span class="kpi-nombre">Faltan ${minFalta} min en movimiento</span></div>`
+          : `<div class="kpi nivel-${m.nivel_riesgo}"><span class="kpi-valor">${NIVELES[m.nivel_riesgo]}</span><span class="kpi-nombre">Nivel de riesgo · ${m.eventos_por_hora} eventos/h</span></div>`}
         <div class="kpi"><span class="kpi-valor">${m.frenadas_bruscas} / ${m.aceleraciones_bruscas}</span><span class="kpi-nombre">Frenadas / aceleraciones bruscas</span></div>
         <div class="kpi"><span class="kpi-valor">${m.inclinaciones_extremas} / ${m.zigzags}</span><span class="kpi-nombre">Inclinaciones extremas / zigzag</span></div>
       </div>
+      ${poco ? `<div class="card"><p class="ayuda"><strong>Medición corta.</strong> Para calificar el riesgo se necesitan al menos ${Math.round(CB.MIN_MOVIMIENTO_SEG / 60)} minutos en movimiento (lo ideal son ${Math.round(CB.RECOMENDADO_MOVIMIENTO_SEG / 3600)} horas, repartidas en 2 o 3 jornadas). Este resultado es solo informativo.</p></div>` : ""}
       ${m.caidas || m.impactos ? `<div class="alerta-caida-resumen">⚠️ ${m.caidas ? `${m.caidas} posible${m.caidas > 1 ? "s" : ""} caída${m.caidas > 1 ? "s" : ""}` : ""}${m.caidas && m.impactos ? " · " : ""}${m.impactos ? `${m.impactos} impacto${m.impactos > 1 ? "s" : ""}` : ""}</div>` : ""}
       <div class="card">
         <div class="recomendaciones"><h2>Recomendaciones</h2><ul>${recs.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
