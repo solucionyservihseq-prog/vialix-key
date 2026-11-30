@@ -257,6 +257,7 @@ const ModLegal = (() => {
       placa: state.placa || "",
       correo: state.correo || "",
       celular: state.celular || "",
+      equipo: state.equipo || "",   // v1.12.2: equipo, líder o cliente (opcional)
       version_terminos: C.VERSION,
       acepta_terminos: a.terminos,
       autoriza_contacto: a.contacto,
@@ -285,8 +286,9 @@ const ModLegal = (() => {
   function guardarBienvenida() {
     const previa = vigente();
     const contacto = $("#chk-contacto").checked;
-    const datos = `${state.correo}|${state.celular}`;
-    // Sin cambios (ni en autorizaciones ni en correo/celular): no se duplica el registro
+    // v1.12.2: el equipo solo entra si se escribió, así quien no lo usa no genera registros nuevos
+    const datos = `${state.correo}|${state.celular}${state.equipo ? "|" + state.equipo : ""}`;
+    // Sin cambios (ni en autorizaciones ni en correo/celular/equipo): no se duplica el registro
     if (previa && previa.contacto === contacto && previa.datos === datos) return;
     const evento = !previa ? "otorgada"
       : previa.contacto !== contacto ? (contacto ? "autoriza_contacto" : "revoca_contacto")

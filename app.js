@@ -8,6 +8,7 @@ const STORAGE_KEYS = {
   PLACA: "vialix_placa",
   CORREO: "vialix_correo",
   CELULAR: "vialix_celular",
+  EQUIPO: "vialix_equipo",   // v1.12.2
   QUEUE: "vialix_queue_pendiente"
 };
 
@@ -17,6 +18,7 @@ const state = {
   placa: null,
   correo: null,
   celular: null,
+  equipo: null,   // v1.12.2: equipo, líder o cliente (opcional, texto libre)
   ubicacion: "pendiente", // pendiente | ok | sin_senal | denegada | apagada | no_soportada
   ultimaGeo: null // ubicación más reciente, para registrar la alerta sin demorar la llamada
 };
@@ -305,6 +307,7 @@ function precargarDatos() {
   if (state.placa) $("#input-placa").value = state.placa;
   if (state.correo) $("#input-correo").value = state.correo;
   if (state.celular) $("#input-celular").value = state.celular;
+  $("#input-equipo").value = state.equipo || "";
   ModLegal.precargarCasillas();   // v1.10.0: casillas según lo que autorizó esta identificación
 }
 
@@ -356,6 +359,9 @@ async function guardarDatos() {
   const placa = $("#input-placa").value.trim().toUpperCase();
   const correo = $("#input-correo").value.trim().toLowerCase();
   const celular = $("#input-celular").value.replace(/\D/g, "");
+  // v1.12.2: texto libre y opcional. Se limpia (espacios, caracteres de control) y se
+  // pasa a mayúsculas para que "pedro", "Pedro " y "PEDRO" queden como un solo grupo.
+  const equipo = $("#input-equipo").value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().toUpperCase().slice(0, 60);
   if (!nombre || !identificacion || !placa || !correo || !celular) {
     alert("Por favor escribe tu nombre, identificación, placa, correo y celular para continuar.");
     return;
@@ -379,6 +385,11 @@ async function guardarDatos() {
   state.placa = placa;
   state.correo = correo;
   state.celular = celular;
+  state.equipo = equipo || null;
+  try {
+    if (equipo) localStorage.setItem(STORAGE_KEYS.EQUIPO, equipo);
+    else localStorage.removeItem(STORAGE_KEYS.EQUIPO);
+  } catch (e) { /* sin almacenamiento */ }
   localStorage.setItem(STORAGE_KEYS.CORREO, correo);
   localStorage.setItem(STORAGE_KEYS.CELULAR, celular);
   localStorage.setItem(STORAGE_KEYS.CONDUCTOR, nombre);
@@ -449,7 +460,7 @@ async function irAPrueba() {
 
 function cambiarConductor() {
   Object.values(STORAGE_KEYS).forEach((k) => { if (k !== STORAGE_KEYS.QUEUE) localStorage.removeItem(k); });
-  state.conductor = state.identificacion = state.placa = state.correo = state.celular = null;
+  state.conductor = state.identificacion = state.placa = state.correo = state.celular = state.equipo = null;
   renderInicio();
 }
 
@@ -731,6 +742,7 @@ document.addEventListener("DOMContentLoaded", () => {
   state.placa = localStorage.getItem(STORAGE_KEYS.PLACA);
   state.correo = localStorage.getItem(STORAGE_KEYS.CORREO);
   state.celular = localStorage.getItem(STORAGE_KEYS.CELULAR);
+  state.equipo = localStorage.getItem(STORAGE_KEYS.EQUIPO);
   // Quien ya se registró vio antes la explicación: se actualiza la ubicación en silencio.
   // A quien es nuevo no se le pide nada hasta explicarle por qué.
   if (state.conductor) refrescarUbicacion();

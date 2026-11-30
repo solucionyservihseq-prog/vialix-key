@@ -64,6 +64,11 @@
           Correo electrónico
           <input type="email" id="input-correo" placeholder="Ej: nombre@correo.com" autocomplete="email" inputmode="email" autocapitalize="off">
         </label>
+        <!-- v1.12.2: campo abierto y opcional para agrupar (equipo, líder o cliente) -->
+        <label class="campo">
+          Equipo, líder o cliente (opcional)
+          <input type="text" id="input-equipo" placeholder="Ej: nombre de tu líder o de tu equipo" maxlength="60" autocomplete="off" style="text-transform:uppercase">
+        </label>
         <p id="datos-error" class="legal-error hidden"></p>
 
         <div class="aviso-ubicacion">
