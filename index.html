@@ -92,6 +92,18 @@
       <!-- Paso 2: tipo de conductor -->
       <div id="bloque-tipo" class="hidden">
         <p class="resumen-conductor">Conductor: <strong id="inicio-nombre">--</strong> · Placa: <strong id="inicio-placa">--</strong></p>
+
+        <!-- v1.13.0: la Prueba preventiva va en la bienvenida, antes del tipo de conductor -->
+        <div class="inicio-prueba">
+          <p class="etiqueta">Prueba preventiva de seguridad vial</p>
+          <p id="tamizaje-estado" class="tamizaje-estado">Verificando tu prueba preventiva…</p>
+          <button type="button" id="btn-iniciar-prueba" class="btn-accion btn-morado hidden">
+            <span class="btn-accion-icono">🚦</span>
+            <span id="tamizaje-boton-texto">Prueba de Biotelemetría en Conducción</span>
+          </button>
+          <p id="tamizaje-aviso-guia" class="aviso-guia hidden">Esta herramienta genera indicadores orientativos para gestión en seguridad vial. No reemplaza la valoración de un profesional de la salud, ni prueba de conducción.</p>
+        </div>
+
         <p>¿Qué tipo de conductor eres?</p>
         <button type="button" id="btn-tipo-recurrente" class="btn-accion btn-verde">
           <span class="btn-accion-icono">🔁</span>
@@ -134,12 +146,17 @@
       <p id="prueba-bloqueada" class="legal-error hidden">Marca la autorización para presentar la prueba.</p>
       <button type="button" id="btn-ir-teorica" class="btn-gigante btn-gigante-azul">📝 1. Evaluación de conocimiento</button>
       <p id="estado-teorica" class="estado-parte">Pendiente</p>
-      <button type="button" id="btn-ir-headsense" class="btn-gigante btn-gigante-morado">🎯 2. Prueba práctica · Telemetría VIALIX</button>
-      <p id="estado-headsense" class="estado-parte">Pendiente</p>
-      <p class="texto-ayuda">Elige tu vehículo. En carro, camión o maquinaria el celular va en la cabeza y mide fatiga, postura y revisión de espejos; en moto, bicicleta o patineta va en el manubrio y mide frenadas, curvas y maniobras.</p>
-      <button type="button" id="btn-ir-psicotest" class="btn-gigante btn-gigante-naranja">🧠 3. Pruebas psicomotrices</button>
+      <button type="button" id="btn-ir-psicotest" class="btn-gigante btn-gigante-naranja">🧠 2. Pruebas psicomotrices</button>
       <p id="estado-psicotest" class="estado-parte">Pendiente</p>
       <p class="texto-ayuda">Tiempos de reacción, coordinación de las dos manos y anticipación de la velocidad. Hazlas sentado y sin conducir.</p>
+      <button type="button" id="btn-ir-headsense" class="btn-gigante btn-gigante-morado">🎯 3. Prueba práctica · Telemetría VIALIX</button>
+      <p id="estado-headsense" class="estado-parte">Pendiente</p>
+      <p class="texto-ayuda">Elige tu vehículo. En carro, camión o maquinaria el celular va en la cabeza y mide fatiga, postura y revisión de espejos; en moto, bicicleta o patineta va en el bolsillo (o en el soporte del manubrio) y mide frenadas, curvas y maniobras.</p>
+      <!-- v1.13.0: reporte individual en PDF -->
+      <div class="reporte-bloque">
+        <button type="button" id="btn-reporte-pdf" class="btn-primario" disabled>📄 Descargar reporte individual (PDF)</button>
+        <p id="reporte-ayuda" class="texto-ayuda">Se habilita cuando termines las 3 partes de la prueba en este celular.</p>
+      </div>
       <p class="aviso-legal">Herramienta de promoción y prevención de la seguridad vial. No es un examen de aptitud psicofísica, no reemplaza la evaluación médica ocupacional ni el examen de un Centro de Reconocimiento de Conductores, y no certifica la idoneidad para conducir.</p>
       <p class="legal-enlaces"><a href="#" data-legal="terminos">Términos y condiciones</a> · <a href="#" data-legal="politica">Política de datos personales</a></p>
       <button type="button" id="btn-volver-prueba" class="btn-link">← Volver</button>
@@ -157,13 +174,22 @@
       <p><span id="teo-total">20</span> preguntas de selección múltiple sobre normas de tránsito, conducción preventiva y el PESV. Cada pregunta tiene una sola respuesta correcta.</p>
       <ul class="instr-lista">
         <li>Tienes <strong><span id="teo-minutos">10</span> minutos</strong>. Si se acaba el tiempo, la evaluación se cierra y se califica con lo que hayas respondido.</li>
-        <li>El tiempo sigue corriendo aunque salgas de la app, y cada salida queda registrada. Respóndela sin consultar otras fuentes.</li>
+        <li>El tiempo sigue corriendo aunque salgas de la app, y <strong>cada salida queda registrada</strong>.</li>
         <li>Puedes volver a la pregunta anterior antes de terminar.</li>
         <li>Se aprueba con <strong><span id="teo-aprobacion">80</span>%</strong> o más.</li>
         <li>Al final verás tu calificación, las preguntas a repasar y recomendaciones por tema.</li>
       </ul>
+      <div class="teo-prohibido">
+        <strong>🚫 Está prohibido consultar</strong>
+        No uses otro celular, internet, ni inteligencia artificial (ChatGPT, Gemini u otras), y no le preguntes a nadie. Responde solo con lo que sabes.
+        <span>No es para juzgarte: sirve para encontrar los temas que necesitas reforzar en las capacitaciones.</span>
+      </div>
+      <label class="legal-casilla teo-compromiso">
+        <input type="checkbox" id="chk-teo-compromiso">
+        <span>Me comprometo a responder solo con mi conocimiento, sin ayuda.</span>
+      </label>
       <p id="teo-ultimo" class="texto-ayuda hidden"></p>
-      <button type="button" id="btn-teo-comenzar" class="btn-primario">Comenzar evaluación</button>
+      <button type="button" id="btn-teo-comenzar" class="btn-primario" disabled>Comenzar evaluación</button>
       <button type="button" id="btn-teo-volver" class="btn-link">← Volver</button>
     </div>
   </section>
@@ -177,6 +203,7 @@
       </div>
       <p id="teo-aviso-reanudar" class="aviso-prueba hidden"></p>
       <div class="teo-progreso"><span id="teo-progreso-barra"></span></div>
+      <p class="teo-recordatorio">🚫 Sin consultar · responde con lo que sabes</p>
       <h2 id="teo-enunciado" class="teo-enunciado">--</h2>
       <div id="teo-opciones" class="teo-opciones"></div>
       <button type="button" id="btn-teo-siguiente" class="btn-primario" disabled>Siguiente →</button>
@@ -209,6 +236,8 @@
         <li>Sujeta el celular <strong>en vertical</strong> a la cabeza (diadema, gorra o casco) de modo que no se mueva ni se deslice.</li>
         <li>Deja la pantalla hacia afuera y baja el brillo.</li>
         <li>Al calibrar, mira al frente en tu postura normal, sin moverte, durante 3 segundos.</li>
+        <li>Graba un recorrido de <strong>mínimo <span class="tel-min-minutos">10</span> minutos</strong>.</li>
+        <li><strong>Deja VIALIX KEY abierta y la pantalla encendida</strong> todo el recorrido: si bloqueas el celular o cambias de aplicación, deja de medir y la evaluación queda incompleta.</li>
       </ol>
       <fieldset class="campo opciones">
         <legend>¿Dónde va el celular?</legend>
@@ -250,6 +279,7 @@
       <div>
         <p class="etiqueta">Grabando <span class="punto-rec"></span></p>
         <p class="medir-tiempo" id="hs-medir-tiempo">00:00</p>
+        <p class="tel-minimo">Mínimo <span class="tel-min-minutos">10</span> min · app abierta</p>
         <p id="hs-medir-demo" class="pildora nivel-medio hidden">Modo demostración</p>
       </div>
       <svg class="cabeza" viewBox="0 0 200 110" aria-hidden="true">
@@ -404,6 +434,16 @@
     <button type="button" id="btn-tel-volver" class="btn-link">← Volver</button>
   </section>
 
+  <!-- v1.13.0: módulo de refuerzo -->
+  <section id="view-refuerzo" class="view">
+    <div class="card">
+      <p class="etiqueta">Módulo de refuerzo</p>
+      <h1 id="ref-titulo">Refuerzo</h1>
+      <div id="ref-contenido"></div>
+      <button type="button" id="btn-ref-volver" class="btn-link">← Volver a la prueba</button>
+    </div>
+  </section>
+
   <!-- Perfil B: preparar (moto / no automotor) -->
   <section id="view-telb-preparar" class="view">
     <div class="card">
@@ -413,11 +453,20 @@
         <strong>⚠️ No mires el celular mientras conduces.</strong>
         La app registra todo sola. Mirar la pantalla en marcha es una distracción peligrosa: si necesitas revisarla, detente en un lugar seguro.
       </div>
+      <p class="campo-titulo">¿Dónde vas a llevar el celular?</p>
+      <div class="montaje-opciones" role="radiogroup">
+        <label class="montaje-opcion"><input type="radio" name="telb-montaje" value="bolsillo" checked>
+          <span><strong>👖 En el bolsillo</strong><small>No necesitas soporte</small></span></label>
+        <label class="montaje-opcion"><input type="radio" name="telb-montaje" value="soporte">
+          <span><strong>📱 En soporte</strong><small>Fijo en el manubrio</small></span></label>
+      </div>
       <ol class="pasos">
-        <li id="telb-instruccion-soporte">Fija el celular VERTICAL en el soporte del manubrio, con la pantalla hacia ti. Asegúrate de que no vibre.</li>
-        <li>La parte de arriba del celular debe quedar hacia arriba. No lo pongas acostado.</li>
-        <li>Al calibrar, deja el vehículo <strong>quieto y derecho</strong> 3 segundos (puedes tenerlo apoyado con los pies o en el gato central).</li>
-        <li>Toca "Detener" solo cuando estés detenido al final del recorrido.</li>
+        <li id="telb-instruccion-soporte">Guarda el celular VERTICAL (de pie) en un bolsillo que cierre y lo sujete firme: ideal el bolsillo del pecho o el interno de la chaqueta. Que no quede suelto.</li>
+        <li id="telb-paso-2">Activa la ubicación (GPS) del celular: la app la usa para medir frenadas, aceleraciones y curvas.</li>
+        <li id="telb-paso-3">Calibra <strong>ya sentado en la moto</strong>, con el celular en el bolsillo, quieto 3 segundos.</li>
+        <li>Graba un recorrido de <strong>mínimo <span class="tel-min-minutos">10</span> minutos</strong>.</li>
+        <li><strong>Deja VIALIX KEY abierta y la pantalla encendida</strong> todo el recorrido: si bloqueas el celular o cambias de aplicación, deja de medir y la evaluación queda incompleta.</li>
+        <li>Para terminar, detente en un lugar seguro y <strong>mantén presionado "Detener" 3 segundos</strong> (así no se detiene por un toque sin querer en el bolsillo).</li>
       </ol>
       <label class="campo">Recorrido o actividad (opcional)
         <input type="text" id="telb-etiqueta" placeholder="Ej: Ruta de prueba, circuito de conos">
@@ -453,11 +502,12 @@
       <p class="telb-rec"><span class="punto-rec"></span> GRABANDO</p>
       <p id="telb-tiempo" class="telb-tiempo">00:00</p>
       <p class="telb-no-mires">👀 Mira la vía, no el celular</p>
+      <p class="tel-minimo">Mínimo <span class="tel-min-minutos">10</span> minutos · deja la app abierta</p>
       <p id="telb-demo-aviso" class="pildora nivel-medio hidden">Modo demostración</p>
       <div id="telb-contadores" class="telb-contadores"></div>
-      <button type="button" id="btn-telb-detener" class="btn-accion btn-rojo telb-detener">
+      <button type="button" id="btn-telb-detener" class="btn-accion btn-rojo telb-detener mantener">
         <span class="btn-accion-icono">⏹️</span>
-        <span>Detener (solo con el vehículo detenido)</span>
+        <span>Mantén presionado 3 s para detener<br><small>Solo con el vehículo detenido</small></span>
       </button>
     </div>
   </section>
@@ -517,19 +567,6 @@
       <span class="btn-accion-icono">🛣️</span>
       <span>Registro de recorrido</span>
     </button>
-
-    <!-- v1.10.2: la Prueba preventiva va dentro de las opciones del conductor permanente -->
-    <div class="card home-prueba">
-      <p class="etiqueta">Prueba preventiva de seguridad vial</p>
-        <div class="bloque-prueba">
-            <p id="tamizaje-estado" class="tamizaje-estado">Verificando tu prueba preventiva…</p>
-            <button type="button" id="btn-iniciar-prueba" class="btn-accion btn-morado hidden">
-              <span class="btn-accion-icono">🚦</span>
-              <span id="tamizaje-boton-texto">Prueba de Biotelemetría en Conducción</span>
-            </button>
-            <p id="tamizaje-aviso-guia" class="aviso-guia hidden">Esta herramienta genera indicadores orientativos para gestión en seguridad vial. No reemplaza la valoración de un profesional de la salud, ni prueba de conducción.</p>
-          </div>
-    </div>
 
     <div id="cola-badge-cont" class="cola-info">
       <span id="cola-badge" class="hidden">0</span>
@@ -735,6 +772,27 @@
 </div>
 
 <!-- Alerta de posible caída o impacto (Perfil B) -->
+<!-- v1.13.0: calificación de la experiencia (una vez por persona) -->
+<div id="satisfaccion" class="satisf hidden" role="dialog" aria-modal="true" aria-labelledby="satisf-titulo">
+  <div class="satisf-caja">
+    <div id="satisf-formulario">
+      <p class="etiqueta">¡Terminaste tu Prueba preventiva!</p>
+      <h2 id="satisf-titulo">¿Cómo calificas tu experiencia con VIALIX KEY?</h2>
+      <div id="satisf-caras" class="satisf-caras" role="radiogroup" aria-labelledby="satisf-titulo"></div>
+      <label class="campo">Cuéntanos por qué (opcional)
+        <textarea id="satisf-comentario" maxlength="500" rows="3" placeholder="¿Qué te gustó? ¿Qué mejorarías?"></textarea>
+      </label>
+      <button type="button" id="btn-satisf-enviar" class="btn-primario" disabled>Enviar calificación</button>
+      <button type="button" id="btn-satisf-luego" class="btn-link">Ahora no</button>
+    </div>
+    <div id="satisf-gracias" class="centrado hidden">
+      <div class="resultado-icono">💚</div>
+      <h2>¡Gracias por tu opinión!</h2>
+      <p>Nos ayuda a mejorar la prueba para todos.</p>
+    </div>
+  </div>
+</div>
+
 <div id="telb-alerta" class="telb-alerta hidden" role="alertdialog" aria-labelledby="telb-alerta-titulo">
   <div class="telb-alerta-caja">
     <p class="telb-alerta-icono">⚠️</p>
@@ -745,6 +803,19 @@
     </button>
     <button type="button" id="btn-telb-alerta-ok" class="btn-secundario">Estoy bien, continuar</button>
   </div>
+</div>
+
+<!-- v1.13.0: ayuda por WhatsApp (se oculta durante las pruebas y mediciones) -->
+<div id="ayuda-wsp" class="ayuda-wsp">
+  <div id="ayuda-burbuja" class="ayuda-burbuja hidden">
+    <button type="button" id="btn-ayuda-cerrar" class="ayuda-cerrar" aria-label="Cerrar">✕</button>
+    <strong>¿Necesitas ayuda?</strong>
+    <span>Escríbenos por WhatsApp</span>
+  </div>
+  <a id="btn-ayuda-wsp" class="ayuda-boton" target="_blank" rel="noopener" aria-label="Ayuda por WhatsApp">
+    <span aria-hidden="true">💬</span>
+    <small>Ayuda</small>
+  </a>
 </div>
 
 <!-- Área de las pruebas psicomotrices a pantalla completa -->
@@ -770,5 +841,10 @@
 <script src="mod-telemetria.js"></script>
 <script src="mod-tamizaje.js"></script>
 <script src="legal.js"></script>
+<script src="mod-ayuda.js"></script>
+<script src="pdf-mini.js"></script>
+<script src="mod-reporte.js"></script>
+<script src="mod-refuerzo.js"></script>
+<script src="mod-satisfaccion.js"></script>
 </body>
 </html>

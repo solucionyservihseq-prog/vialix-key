@@ -59,7 +59,8 @@ const Tamizaje = (() => {
       pendientes,
       ninguna: vigentes.length === 0,
       vence: pendientes.length === 0 ? new Date(masAntigua + T().VIGENCIA_DIAS * DIA) : null,
-      verificado: servidor !== null
+      verificado: servidor !== null,
+      fechas   // v1.13.0: incluye la fecha de la calificación (satisfaccion), si existe
     };
   }
 
@@ -111,6 +112,8 @@ const Tamizaje = (() => {
     const t = textoEstado(e);
     el.className = `tamizaje-estado ${t.clase}`;
     el.textContent = e.vigente ? t.texto : `Te falta: ${nombres(e.pendientes)}.`;
+    // v1.13.0: al terminar todas las partes, calificación de la experiencia (una sola vez)
+    if (typeof Satisfaccion !== "undefined" && $("#view-prueba").classList.contains("active")) Satisfaccion.revisar(e.fechas);
   }
 
   return { estado, pintarInicio, pintarPrueba };

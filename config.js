@@ -4,6 +4,9 @@
    ============================================================ */
 
 const VIALIX_CONFIG = {
+  // v1.13.0: botón flotante de ayuda por WhatsApp (número con indicativo, sin + ni espacios)
+  SOPORTE_WHATSAPP: "573054395567",
+  SOPORTE_MENSAJE: "Hola, necesito ayuda con VIALIX KEY.",
   // Pega aquí la URL de tu Google Apps Script Web App (termina en /exec)
   // La obtienes siguiendo docs/GUIA_DESPLIEGUE.md
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxor_-nkxTJTrkvsADjAKWYE6Axrdmb5_JebaFlhOY2s9fHp71lPzY43-7aYYE4Jf60qQ/exec",

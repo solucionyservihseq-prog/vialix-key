@@ -127,8 +127,10 @@ const Pruebas = (() => {
      roja → FRENAR (izquierda), amarilla → no tocar.
      ============================================================ */
 
-  function reaccion(canvas, fin) {
-    const C = PSICOTEST_CONFIG.REACCION;
+  // v1.13.0: "ajustes" (opcional) cambia la configuración solo para esta ejecución
+  // (lo usa el entrenamiento del módulo de refuerzo, más corto).
+  function reaccion(canvas, fin, ajustes) {
+    const C = { ...PSICOTEST_CONFIG.REACCION, ...(ajustes || {}) };
     const nNo = Math.round(C.ESTIMULOS * C.PROPORCION_NO_PRESIONAR);
     const nGo = C.ESTIMULOS - nNo;
     const secuencia = barajar([
@@ -275,8 +277,8 @@ const Pruebas = (() => {
      bolita (movimiento relativo: el dedo no tapa la bolita).
      ============================================================ */
 
-  function bimanual(canvas, fin) {
-    const C = PSICOTEST_CONFIG.BIMANUAL;
+  function bimanual(canvas, fin, ajustes) {
+    const C = { ...PSICOTEST_CONFIG.BIMANUAL, ...(ajustes || {}) };
     const medio = C.ANCHO_CAMINO / 2;
     const A = C.AMPLITUD_CURVAS;
     const VENTANA = 1;        // pantallas de camino visibles por delante
@@ -436,8 +438,8 @@ const Pruebas = (() => {
      (negativo = se adelantó, positivo = llegó tarde).
      ============================================================ */
 
-  function anticipacion(canvas, fin) {
-    const C = PSICOTEST_CONFIG.ANTICIPACION;
+  function anticipacion(canvas, fin, ajustes) {
+    const C = { ...PSICOTEST_CONFIG.ANTICIPACION, ...(ajustes || {}) };
     const combinaciones = [];
     for (let k = 0; k < C.ENSAYOS; k++) {
       combinaciones.push({
@@ -493,18 +495,26 @@ const Pruebas = (() => {
       const validos = ensayos.filter((e) => e.error_ms != null);
       const abs = validos.map((e) => Math.abs(e.error_ms));
       const media = (v) => (v.length ? r0(v.reduce((s, x) => s + x, 0) / v.length) : null);
+      // v1.13.0: error como % del tiempo que la bolita estuvo oculta
+      const rel = validos.map((e) => (100 * e.error_ms) / Math.max(1, e.tiempo_oculto_ms));
       const resumen = {
         ensayos: ensayos.length,
         error_medio_abs_ms: media(abs),
         error_medio_ms: media(validos.map((e) => e.error_ms)),
+        error_medio_abs_pct: media(rel.map(Math.abs)),
+        error_medio_pct: media(rel),
         error_max_abs_ms: abs.length ? Math.max(...abs) : null,
         anticipados: ensayos.filter((e) => e.resultado === "anticipado").length,
         tardios: ensayos.filter((e) => e.resultado === "tardio").length,
         omisiones: ensayos.filter((e) => e.resultado === "omision").length
       };
-      resumen.tendencia = resumen.error_medio_ms == null ? "" : resumen.error_medio_ms < -40 ? "se anticipa" : resumen.error_medio_ms > 40 ? "reacciona tarde" : "equilibrada";
-      resumen.dentro_referencia = resumen.error_medio_abs_ms != null &&
-        resumen.error_medio_abs_ms <= C.REF_ERROR_MEDIO_MS && resumen.omisiones <= C.REF_OMISIONES_MAX;
+      const pct = resumen.error_medio_pct;
+      resumen.tendencia = pct == null ? "" : pct < C.TENDENCIA_ANTICIPA_PCT ? "se anticipa" : pct > C.TENDENCIA_TARDE_PCT ? "reacciona tarde" : "equilibrada";
+      resumen.dentro_referencia = resumen.error_medio_abs_pct != null &&
+        resumen.error_medio_abs_pct <= C.REF_ERROR_RELATIVO_PCT &&
+        pct <= C.REF_TARDE_MAX_PCT &&
+        resumen.omisiones <= C.REF_OMISIONES_MAX;
+      resumen.criterio = "relativo-v1";
       fin({ resumen, ensayos });
     }
 
@@ -664,13 +674,19 @@ const Pruebas = (() => {
     }
     if (id === "anticipacion") {
       const A = C.ANTICIPACION;
-      if (r.error_medio_ms != null && r.error_medio_ms > 40) {
+      // v1.13.0: se evalúa en % del tiempo oculto. Resultados guardados con la
+      // versión anterior (sin _pct) usan el criterio viejo en ms.
+      const conPct = r.error_medio_pct != null;
+      const tarde = conPct ? r.error_medio_pct > A.TENDENCIA_TARDE_PCT : r.error_medio_ms != null && r.error_medio_ms > 40;
+      const antes = conPct ? r.error_medio_pct < A.TENDENCIA_ANTICIPA_PCT : r.error_medio_ms != null && r.error_medio_ms < -40;
+      if (tarde) {
         lista.push("Tiendes a calcular que el objeto llega más tarde de lo real, es decir, subestimas su velocidad. Es el error más riesgoso al cruzar intersecciones o adelantar: deja márgenes más amplios y no adelantes si dudas.");
-      } else if (r.error_medio_ms != null && r.error_medio_ms < -40) {
-        lista.push("Tiendes a actuar antes de tiempo. En adelantamientos y maniobras, espera a confirmar la distancia y la velocidad reales del otro vehículo antes de decidir.");
+      } else if (antes) {
+        lista.push("Te adelantas más de lo normal. Adelantarse un poco es un buen margen de seguridad, pero en adelantamientos y maniobras confirma la distancia y la velocidad reales del otro vehículo antes de decidir.");
       }
-      if (r.error_medio_abs_ms != null && r.error_medio_abs_ms > A.REF_ERROR_MEDIO_MS) {
-        lista.push(`Tu error medio (${r.error_medio_abs_ms} ms) supera la referencia. Aumenta la distancia de seguridad y reduce la velocidad: te da más margen cuando calculas mal la velocidad de otros.`);
+      const fueraPrecision = conPct ? r.error_medio_abs_pct > A.REF_ERROR_RELATIVO_PCT : r.error_medio_abs_ms != null && r.error_medio_abs_ms > 200;
+      if (fueraPrecision) {
+        lista.push(`Tu error medio (${conPct ? r.error_medio_abs_pct + " % del tiempo oculto" : r.error_medio_abs_ms + " ms"}) supera la referencia. Aumenta la distancia de seguridad y reduce la velocidad: te da más margen cuando calculas mal la velocidad de otros.`);
       }
       if (r.omisiones > A.REF_OMISIONES_MAX) {
         lista.push(`No tocaste en ${r.omisiones} intentos. Mantén la atención en los objetos en movimiento y evita distracciones dentro del vehículo.`);

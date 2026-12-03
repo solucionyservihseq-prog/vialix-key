@@ -18,7 +18,7 @@ const TEORICA_CONFIG = {
   MEZCLAR_PREGUNTAS: false,
   // v1.9.5: tiempo máximo para toda la evaluación. Al agotarse se cierra y se
   // califica con lo respondido (lo no respondido cuenta como incorrecto).
-  TIEMPO_MAX_MIN: 10,
+  TIEMPO_MAX_MIN: 7,   // v1.13.0: de 10 a 7 min (unos 20 s por pregunta) para responder con lo que se sabe
   // El reloj se pone rojo cuando quedan estos minutos
   AVISO_ULTIMO_MIN: 1
 };
@@ -71,7 +71,15 @@ const PSICOTEST_CONFIG = {
     VELOCIDADES: [0.22, 0.32, 0.45],  // fracción del ancho de pantalla por segundo
     LARGOS_TUNEL: [0.30, 0.45],       // fracción del ancho de pantalla
     LIMITE_TARDE_MS: 1500,            // si no toca en este tiempo = omisión
-    REF_ERROR_MEDIO_MS: 200,
+    // v1.13.0: la referencia es RELATIVA al tiempo que la bolita estuvo oculta.
+    // En el piloto (23 intentos, 228 toques) el grupo se adelantó en promedio
+    // un 13 % del tiempo oculto, y el error crece con ese tiempo (≈ 120 ms con
+    // 0,7 s oculto y ≈ 440 ms con 2 s). Adelantarse un poco es lo esperado
+    // (margen de seguridad): con un límite fijo de 200 ms solo 8 de 23 pasaban.
+    REF_ERROR_RELATIVO_PCT: 25,       // error medio ≤ 25 % del tiempo oculto
+    REF_TARDE_MAX_PCT: 15,            // llegar tarde en promedio más de un 15 % = fuera (subestima la velocidad)
+    TENDENCIA_ANTICIPA_PCT: -20,      // promedio < −20 % → "se anticipa"
+    TENDENCIA_TARDE_PCT: 10,          // promedio > +10 % → "reacciona tarde"
     REF_OMISIONES_MAX: 1
   }
 };
@@ -165,12 +173,15 @@ const HEADSENSE_CONFIG = {
 const TELEMETRIA_CONFIG = {
   // Orden y textos de las tarjetas del menú. "perfil": "A" cabeza | "B" chasis
   VEHICULOS: [
-    { id: "motocicleta", nombre: "Motocicleta", icono: "🏍️", perfil: "B", detalle: "Celular en el soporte del manubrio" },
+    { id: "motocicleta", nombre: "Motocicleta", icono: "🏍️", perfil: "B", detalle: "Celular en el bolsillo o en el soporte" },
     { id: "vehiculo", nombre: "Vehículo (liviano)", icono: "🚗", perfil: "A", detalle: "Celular en la cabeza o la gorra" },
     { id: "vehiculo_pesado", nombre: "Vehículo pesado", icono: "🚚", perfil: "A", detalle: "Más de 3,8 toneladas · celular en la cabeza" },
     { id: "maquinaria_amarilla", nombre: "Maquinaria amarilla", icono: "🚜", perfil: "A", detalle: "Operador en cabina · celular en el casco" },
-    { id: "no_automotor", nombre: "No automotor / VELMPU", icono: "🚲", perfil: "B", detalle: "Bicicletas y patinetas · celular en el manubrio" }
+    { id: "no_automotor", nombre: "No automotor / VELMPU", icono: "🚲", perfil: "B", detalle: "Bicicletas y patinetas · bolsillo o manubrio" }
   ],
+
+  // v1.13.0: duración mínima recomendada del recorrido (minutos). Si detienen antes, la app pregunta.
+  DURACION_MIN_RECORRIDO_MIN: 10,
 
   PERFIL_B: {
     FRECUENCIA_MUESTREO_HZ: 25,       // muestras guardadas por segundo (la detección usa todos los datos del sensor, ~60 Hz)
@@ -202,7 +213,29 @@ const TELEMETRIA_CONFIG = {
     // Nivel de riesgo según eventos por hora (frenadas + aceleraciones +
     // inclinaciones extremas + 2 × zigzag). Una caída o impacto = alto.
     NIVEL_MEDIO_EVENTOS_HORA: 4,
-    NIVEL_ALTO_EVENTOS_HORA: 10
+    NIVEL_ALTO_EVENTOS_HORA: 10,
+
+    // v1.13.0: MODO BOLSILLO (sin soporte). Reemplaza a los valores de arriba
+    // cuando el conductor elige "En el bolsillo". PROVISIONALES: ajústalos
+    // después de unos recorridos reales del piloto.
+    BOLSILLO: {
+      GPS_PRECISION_MAX_M: 30,          // posiciones con más error se descartan
+      GPS_VENTANA_MS: 2500,             // ventana para medir el cambio de velocidad
+      VEL_MOVIMIENTO_MS: 3,             // > 3 m/s (≈ 11 km/h) = en marcha
+      FRENADA_G: 0.30,                  // con GPS el pico se promedia: umbral menor que con soporte
+      ACELERACION_G: 0.28,
+      DURACION_MIN_MS: 800,
+      INCLINACION_MIN_MS: 1000,         // la inclinación es estimada: se exige más tiempo
+      INCLINACION_LIMITE_FISICO: 55,    // más que esto no es real (giro del torso): se ignora
+      TAU_GIRO_S: 0.5,                  // suaviza el giro del cuerpo
+      GIRO_TOLERANCIA_GPS: 8,           // °/s por encima del giro que marca el GPS
+      IMPACTO_G_SIN_GPS: 6,             // si no hay GPS, solo golpes muy fuertes
+      CAIDA_INCLINACION_GRADOS: 60,     // el celular queda acostado respecto a la calibración
+      CAIDA_MIN_MS: 2000,
+      REUBICAR_GRADOS: 25,              // se reacomodó en el bolsillo en marcha...
+      REUBICAR_MS: 5000,                // ...y quedó así 5 s → nueva referencia
+      PCT_GPS_MIN: 50                   // con menos GPS que esto, el resultado se marca como incompleto
+    }
   }
 };
 
@@ -229,6 +262,14 @@ const TAMIZAJE_CONFIG = {
   // true: si el tamizaje está vigente, el botón de inicio desaparece.
   // false: se muestra igual (útil si el SST quiere repetirlo antes del año).
   OCULTAR_BOTON_SI_VIGENTE: true,
+  // v1.13.0: módulo de refuerzo. Tras este número de intentos de una parte sin
+  // quedar dentro de la referencia, se bloquea hasta hacer el refuerzo.
+  REFUERZO: {
+    INTENTOS_ANTES_DE_REFUERZO: 3,
+    RONDAS_PRACTICA_PSICOMOTRIZ: 2,
+    // Entrenamientos cortos (no cuentan como intento)
+    PRACTICA: { reaccion: { ESTIMULOS: 12 }, bimanual: { DURACION_SEG: 30 }, anticipacion: { ENSAYOS: 6 } }
+  },
   // Si la consulta a la hoja tarda más, se decide solo con lo guardado en el celular.
   // Google Apps Script puede tardar 5–10 s en responder la primera vez ("arranque en frío").
   TIEMPO_MAX_CONSULTA_MS: 15000

@@ -1,7 +1,7 @@
 // Prefijo propio: solo se borran cachés de VIALIX KEY, nunca los de otras
 // apps publicadas en el mismo dominio github.io (p. ej. VIALIX HEADSENSE).
 const CACHE_PREFIJO = "vialix-key-v";
-const CACHE_NAME = CACHE_PREFIJO + "33";
+const CACHE_NAME = CACHE_PREFIJO + "34";
 const ASSETS = [
   "./",
   "./index.html",
@@ -22,6 +22,11 @@ const ASSETS = [
   "./mod-telemetria.js",
   "./mod-tamizaje.js",
   "./legal.js",
+  "./mod-ayuda.js",
+  "./pdf-mini.js",
+  "./mod-reporte.js",
+  "./mod-refuerzo.js",
+  "./mod-satisfaccion.js",
   "./pruebas.css",
   "./manifest.json",
   "./icon-192.png",

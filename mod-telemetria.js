@@ -14,6 +14,10 @@
 const ModTelemetria = (() => {
   const CLAVE_VEHICULO = "vialix_tel_vehiculo";
   const C = () => TELEMETRIA_CONFIG.PERFIL_B;
+  // v1.13.0: en modo bolsillo los valores de BOLSILLO reemplazan a los del soporte
+  const CB = () => ({ ...TELEMETRIA_CONFIG.PERFIL_B, ...TELEMETRIA_CONFIG.PERFIL_B.BOLSILLO });
+  const CLAVE_MONTAJE = "vialix_tel_montaje";
+  const montaje = () => (document.querySelector('input[name="telb-montaje"]:checked') || {}).value || "bolsillo";
   const b = {
     vehiculo: null,
     calib: null,
@@ -22,7 +26,9 @@ const ModTelemetria = (() => {
     t0: 0,
     reloj: null,
     wakeLock: null,
-    sesionMostrada: null
+    sesionMostrada: null,
+    geoWatch: null,
+    gpsDemo: null
   };
   const esc = (t) => PruebasComun.esc(t);
   const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -31,6 +37,7 @@ const ModTelemetria = (() => {
   /* ---------- 1. Menú de vehículos ---------- */
 
   function abrir() {
+    if (typeof Refuerzo !== "undefined" && Refuerzo.bloqueado("practica")) return Refuerzo.abrir("practica");   // v1.13.0
     const ultimo = lsGet(CLAVE_VEHICULO);
     $("#tel-vehiculos").innerHTML = TELEMETRIA_CONFIG.VEHICULOS.map((v) => `
       <button type="button" class="tarjeta-vehiculo${v.id === ultimo ? " ultima" : ""}" data-vehiculo="${esc(v.id)}">
@@ -39,7 +46,7 @@ const ModTelemetria = (() => {
           <strong>${esc(v.nombre)}</strong>
           <small>${esc(v.detalle)}</small>
         </span>
-        <span class="tarjeta-perfil">${v.perfil === "A" ? "Cabeza" : "Manubrio"}</span>
+        <span class="tarjeta-perfil">${v.perfil === "A" ? "Cabeza" : "Bolsillo"}</span>
       </button>`).join("");
     showView("view-tel-vehiculo");
   }
@@ -57,13 +64,41 @@ const ModTelemetria = (() => {
   function prepararB(v) {
     b.vehiculo = v;
     $("#telb-vehiculo").textContent = `${v.icono} ${v.nombre}`;
-    $("#telb-instruccion-soporte").textContent = v.id === "motocicleta"
-      ? "Fija el celular VERTICAL en el soporte del manubrio, con la pantalla hacia ti. Asegúrate de que el soporte esté firme y no vibre ni gire."
-      : "Fija el celular VERTICAL en el soporte del manubrio de la bicicleta o patineta, con la pantalla hacia ti. Asegúrate de que no vibre ni gire.";
+    const guardado = lsGet(CLAVE_MONTAJE);
+    if (guardado) {
+      const r = document.querySelector(`input[name="telb-montaje"][value="${guardado === "soporte" ? "soporte" : "bolsillo"}"]`);
+      if (r) r.checked = true;
+    }
+    pintarInstrucciones();
     if (!$("#telb-placa").value) $("#telb-placa").value = v.id === "motocicleta" ? (state.placa || "") : "";
     $("#telb-campo-placa").classList.toggle("hidden", v.id !== "motocicleta");
     $("#telb-error").classList.add("hidden");
     showView("view-telb-preparar");
+  }
+
+  function pintarInstrucciones() {
+    const v = b.vehiculo || {};
+    const moto = v.id === "motocicleta";
+    const asiento = moto ? "ya sentado en la moto" : "ya sobre la bicicleta o patineta";
+    if (montaje() === "bolsillo") {
+      $("#telb-instruccion-soporte").textContent = "Guarda el celular VERTICAL (de pie) en un bolsillo que cierre y lo sujete firme: ideal el bolsillo del pecho o el interno de la chaqueta. Que no quede suelto ni pueda caerse.";
+      $("#telb-paso-2").textContent = "Activa la ubicación (GPS) del celular: la app la usa para medir frenadas, aceleraciones y curvas.";
+      $("#telb-paso-3").innerHTML = `Calibra <strong>${asiento}</strong>, con el celular guardado en el bolsillo, quieto 3 segundos.`;
+    } else {
+      $("#telb-instruccion-soporte").textContent = moto
+        ? "Fija el celular VERTICAL en el soporte del manubrio, con la pantalla hacia ti y la parte de arriba hacia arriba. Que el soporte esté firme y no vibre ni gire."
+        : "Fija el celular VERTICAL en el soporte del manubrio de la bicicleta o patineta, con la pantalla hacia ti. Que no vibre ni gire.";
+      $("#telb-paso-2").textContent = "No lo pongas acostado.";
+      $("#telb-paso-3").innerHTML = "Al calibrar, deja el vehículo <strong>quieto y derecho</strong> 3 segundos (apoyado con los pies o en el gato central).";
+    }
+  }
+
+  // Pide la ubicación antes de calibrar (en modo bolsillo es obligatoria)
+  function permisoUbicacion() {
+    return new Promise((resolve) => {
+      if (!("geolocation" in navigator)) return resolve(false);
+      navigator.geolocation.getCurrentPosition(() => resolve(true), (err) => resolve(err && err.code === 3), { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    });
   }
 
   async function activarB() {
@@ -77,7 +112,12 @@ const ModTelemetria = (() => {
       if (!demo) {
         if (!window.isSecureContext) throw new Error("Los sensores solo funcionan si la app se abre con https:// (desde GitHub Pages).");
         if (!(await Chasis.pedirPermiso())) throw new Error("No se dio permiso para usar los sensores de movimiento. Actívalo en los ajustes del navegador e inténtalo de nuevo.");
+        if (montaje() === "bolsillo") {
+          boton.textContent = "Activando ubicación…";
+          if (!(await permisoUbicacion())) throw new Error("Activa la ubicación (GPS) y dale permiso a VIALIX KEY: con el celular en el bolsillo la app la necesita para medir frenadas y curvas.");
+        }
       }
+      lsSet(CLAVE_MONTAJE, montaje());
       calibrarB(demo);
     } catch (err) {
       error.textContent = err.message;
@@ -98,7 +138,9 @@ const ModTelemetria = (() => {
     const duracion = C().DURACION_CALIBRACION_SEG * 1000;
     let lecturas = [];
     let inicio = null;
-    texto.textContent = "Deja el vehículo quieto y derecho, sin tocar el celular…";
+    const bolsillo = montaje() === "bolsillo";
+    const quieto = bolsillo ? "Quédate quieto, con el celular en el bolsillo…" : "Deja el vehículo quieto y derecho, sin tocar el celular…";
+    texto.textContent = quieto;
     progreso.style.width = "0%";
 
     const alLeer = (l) => {
@@ -108,7 +150,7 @@ const ModTelemetria = (() => {
       if (giro > 15) {
         lecturas = [];
         inicio = null;
-        texto.textContent = "Se movió. Deja el vehículo quieto y derecho…";
+        texto.textContent = "Se movió. " + quieto;
         return;
       }
       if (inicio == null) inicio = l.t;
@@ -117,7 +159,7 @@ const ModTelemetria = (() => {
       progreso.style.width = `${Math.round(avance * 100)}%`;
       if (avance >= 1) {
         try {
-          b.calib = Chasis.calibrar(lecturas);
+          b.calib = bolsillo ? Chasis.calibrarBolsillo(lecturas) : Chasis.calibrar(lecturas);
           lecturas = [];
           iniciarMedicionB(demo);
         } catch (err) {
@@ -158,7 +200,8 @@ const ModTelemetria = (() => {
       fin: null,
       usuario: state.conductor || "",
       identificacion: state.identificacion || "",
-      etiqueta: $("#telb-etiqueta").value.trim() || "Prueba preventiva",
+      // El montaje viaja en la etiqueta para no cambiar las columnas del backend de HEADSENSE
+      etiqueta: `${b.calib.montaje === "bolsillo" ? "[Bolsillo] " : "[Soporte] "}${$("#telb-etiqueta").value.trim() || "Prueba preventiva"}`,
       placa: $("#telb-placa").value.trim().toUpperCase(),
       tipo_vehiculo: b.vehiculo.id,
       perfil: "B",
@@ -170,7 +213,11 @@ const ModTelemetria = (() => {
       sincronizada: false
     };
     b.t0 = performance.now();
-    b.procesador = Chasis.crearProcesador(C(), b.calib, { alAlerta: mostrarAlerta });
+    const bolsillo = b.calib.montaje === "bolsillo";
+    b.procesador = bolsillo
+      ? Chasis.crearProcesadorBolsillo(CB(), b.calib, { alAlerta: mostrarAlerta })
+      : Chasis.crearProcesador(C(), b.calib, { alAlerta: mostrarAlerta });
+    if (bolsillo) seguirGps(demo);
     $("#telb-demo-aviso").classList.toggle("hidden", !demo);
     $("#telb-contadores").innerHTML = "";
     showView("view-telb-medir");
@@ -180,6 +227,30 @@ const ModTelemetria = (() => {
     });
     clearInterval(b.reloj);
     b.reloj = setInterval(actualizarPantalla, 1000);
+  }
+
+  // v1.13.0: GPS continuo para el modo bolsillo
+  function seguirGps(demo) {
+    pararGps();
+    const enviar = (p) => { if (b.procesador && b.procesador.posicion) b.procesador.posicion({ ...p, t: performance.now() - b.t0 }); };
+    if (demo) {
+      const gen = Chasis.crearGpsDemo();
+      const t0 = performance.now();
+      b.gpsDemo = setInterval(() => enviar(gen((performance.now() - t0) / 1000 + 5)), 1000);
+      return;
+    }
+    if (!("geolocation" in navigator)) return;
+    b.geoWatch = navigator.geolocation.watchPosition((pos) => {
+      const c = pos.coords;
+      enviar({ v: c.speed, rumbo: c.heading, precision: c.accuracy, lat: c.latitude, lng: c.longitude });
+    }, (err) => console.warn("GPS:", err && err.message), { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  }
+
+  function pararGps() {
+    if (b.geoWatch != null && "geolocation" in navigator) navigator.geolocation.clearWatch(b.geoWatch);
+    b.geoWatch = null;
+    clearInterval(b.gpsDemo);
+    b.gpsDemo = null;
   }
 
   function medirLectura(l) {
@@ -208,7 +279,7 @@ const ModTelemetria = (() => {
 
   function mostrarAlerta(ev) {
     $("#telb-alerta-texto").textContent = ev.tipo === "caida"
-      ? `Detectamos una posible caída (vehículo inclinado ${Math.round(ev.valor)}° hacia la ${ev.lado}).`
+      ? (ev.lado ? `Detectamos una posible caída (vehículo inclinado ${Math.round(ev.valor)}° hacia la ${ev.lado}).` : "Detectamos una posible caída.")
       : `Detectamos un golpe fuerte (${ev.valor} g).`;
     $("#telb-alerta").classList.remove("hidden");
     try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) { /* sin vibración */ }
@@ -227,6 +298,7 @@ const ModTelemetria = (() => {
     if (!b.sesion) return;
     clearInterval(b.reloj);
     Chasis.detener();
+    pararGps();
     if (b.wakeLock) b.wakeLock.release().catch(() => {});
     b.wakeLock = null;
     cerrarAlerta();
@@ -297,7 +369,9 @@ const ModTelemetria = (() => {
     $("#btn-telb-activar").addEventListener("click", activarB);
     $("#btn-telb-volver").addEventListener("click", abrir);
     $("#btn-telb-cancelar-calib").addEventListener("click", cancelarCalibracion);
-    $("#btn-telb-detener").addEventListener("click", detenerB);
+    // v1.13.0: mantener presionado 3 s (el celular puede ir en el bolsillo con la pantalla encendida)
+    botonMantener($("#btn-telb-detener"), 3000, () => { if (b.sesion && confirmarDuracionMinima(b.sesion.inicio)) detenerB(); });
+    document.querySelectorAll('input[name="telb-montaje"]').forEach((r) => r.addEventListener("change", pintarInstrucciones));
     $("#btn-telb-alerta-ok").addEventListener("click", cerrarAlerta);
     $("#btn-telb-alerta-emergencia").addEventListener("click", irAEmergencias);
     $("#btn-telb-csv").addEventListener("click", descargarCSV);

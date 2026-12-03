@@ -279,7 +279,9 @@ const ModHeadsense = (() => {
       nivel_riesgo: m.nivel_riesgo,
       indicador: perfilB ? `${m.eventos_por_hora} eventos/h` : `${m.pct_riesgo}% en postura de riesgo`,
       sesion_telemetria_id: sesion.id,
-      dentro_referencia: m.nivel_riesgo !== "alto"
+      dentro_referencia: m.nivel_riesgo !== "alto",
+      // v1.13.0: recomendaciones del recorrido (para el reporte PDF y la hoja)
+      recomendaciones: perfilB && typeof Chasis !== "undefined" ? Chasis.recomendaciones(m, sesion.tipo_vehiculo).join(" | ") : ""
     };
     PruebasComun.registrar(PruebasComun.crearResultado("practica", new Date(sesion.inicio), resumen, []));
   }
@@ -370,7 +372,7 @@ const ModHeadsense = (() => {
     $("#btn-hs-volver").addEventListener("click", () => ModTelemetria.abrir());
     $("#btn-hs-cancelar-calib").addEventListener("click", cancelarCalibracion);
     $("#btn-hs-recentrar").addEventListener("click", () => { if (hs.deriva) hs.deriva.recentrar(hs.ultimaRotCruda); });
-    $("#btn-hs-detener").addEventListener("click", detener);
+    $("#btn-hs-detener").addEventListener("click", () => { if (hs.sesion && confirmarDuracionMinima(hs.sesion.inicio)) detener(); });
     $("#btn-hs-csv").addEventListener("click", descargarCSV);
     $("#btn-hs-borrar").addEventListener("click", borrar);
     $("#btn-hs-fin").addEventListener("click", irAPrueba);

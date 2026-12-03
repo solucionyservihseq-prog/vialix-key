@@ -98,10 +98,14 @@ const ModTeorica = (() => {
     $("#teo-aprobacion").textContent = TEORICA_CONFIG.APROBACION_PCT;
     $("#teo-total").textContent = TEORICA_PREGUNTAS.length;
     $("#teo-minutos").textContent = TEORICA_CONFIG.TIEMPO_MAX_MIN;
+    // v1.13.0: compromiso de no consultar, obligatorio para comenzar
+    $("#chk-teo-compromiso").checked = false;
+    $("#btn-teo-comenzar").disabled = true;
     showView("view-teorica-intro");
   }
 
   function comenzar() {
+    if (typeof Refuerzo !== "undefined" && Refuerzo.bloqueado("teorica")) return Refuerzo.abrir("teorica");   // v1.13.0
     const base = TEORICA_CONFIG.MEZCLAR_PREGUNTAS ? barajar(TEORICA_PREGUNTAS) : TEORICA_PREGUNTAS;
     intento = {
       identificacion: state.identificacion,
@@ -239,6 +243,8 @@ const ModTeorica = (() => {
       puntaje_pct: puntaje,
       duracion_seg: duracion,
       temas_a_reforzar: temas.map((t) => TEORICA_TEMAS[t].nombre).join(", "),
+      // v1.13.0: números de las preguntas falladas, para el módulo de refuerzo
+      preguntas_falladas: ensayos.filter((e) => !e.correcto).map((e) => e.n).join(","),
       recomendaciones: recomendaciones.join(" | "),
       dentro_referencia: puntaje >= TEORICA_CONFIG.APROBACION_PCT,
       tiempo_limite_min: TEORICA_CONFIG.TIEMPO_MAX_MIN,

@@ -35,6 +35,7 @@ function showView(id) {
   $all(".view").forEach(v => v.classList.remove("active"));
   $(`#${id}`).classList.add("active");
   window.scrollTo(0, 0);
+  if (typeof Ayuda !== "undefined") Ayuda.alCambiarVista(id);
 }
 
 function nowISO() {
@@ -312,6 +313,14 @@ function mostrarTipoConductor() {
   $("#inicio-nombre").textContent = state.conductor;
   $("#inicio-placa").textContent = state.placa;
   mostrarBloqueInicio("tipo");
+  // v1.13.0: la Prueba preventiva está en la bienvenida
+  Tamizaje.pintarInicio();
+}
+
+// v1.13.0: "Volver" desde la Prueba regresa a la bienvenida
+function volverABienvenida() {
+  showView("view-inicio");
+  mostrarTipoConductor();
 }
 
 async function renderInicio() {
@@ -426,10 +435,15 @@ async function irAPrueba() {
     el.className = `estado-parte ${ok === true ? "ok" : ok === false ? "alerta" : ""}`;
   };
   const t = ultimos.teorica;
-  estado($("#estado-teorica"), t ? `${t.resumen.dentro_referencia ? "✓ Aprobada" : "No aprobada"} · ${t.resumen.puntaje_pct}%` : "Pendiente", t ? t.resumen.dentro_referencia : null);
+  // v1.13.0: tras 3 intentos fuera de la referencia, la parte queda en refuerzo
+  const bloq = (p) => typeof Refuerzo !== "undefined" && Refuerzo.bloqueado(p);
+  const REF = " · 🔒 haz el refuerzo para un nuevo intento";
+  estado($("#estado-teorica"), t ? `${t.resumen.dentro_referencia ? "✓ Aprobada" : "No aprobada"} · ${t.resumen.puntaje_pct}%${bloq("teorica") ? REF : ""}` : "Pendiente", t ? t.resumen.dentro_referencia : null);
   const hechas = ["reaccion", "bimanual", "anticipacion"].filter((id) => ultimos[id]);
   const bien = hechas.filter((id) => ultimos[id].resumen.dentro_referencia).length;
-  estado($("#estado-psicotest"), hechas.length ? `${hechas.length} de 3 realizadas · ${bien} dentro de referencia` : "Pendiente", hechas.length === 3 ? bien === 3 : null);
+  const bloqPsico = ["reaccion", "bimanual", "anticipacion"].some(bloq);
+  estado($("#estado-psicotest"), hechas.length ? `${hechas.length} de 3 realizadas · ${bien} dentro de referencia${bloqPsico ? REF : ""}` : "Pendiente", hechas.length === 3 ? bien === 3 : null);
+  if (typeof Reporte !== "undefined") Reporte.pintar();
   try {
     const hs = await ModHeadsense.ultimo();
     if (!hs) {
@@ -440,7 +454,7 @@ async function irAPrueba() {
       const detalle = hs.perfil === "B"
         ? `riesgo ${{ bajo: "bajo", medio: "medio", alto: "alto" }[met.nivel_riesgo] || "--"} · ${met.eventos_por_hora ?? "--"} eventos/h`
         : `${met.pct_riesgo ?? "--"}% en postura de riesgo`;
-      estado($("#estado-headsense"), `${veh ? veh.icono + " " : ""}Última medición: ${new Date(hs.inicio).toLocaleDateString()} · ${detalle}`, null);
+      estado($("#estado-headsense"), `${veh ? veh.icono + " " : ""}Última medición: ${new Date(hs.inicio).toLocaleDateString()} · ${detalle}${bloq("practica") ? REF : ""}`, null);
     }
   } catch (e) {
     estado($("#estado-headsense"), "Pendiente", null);
@@ -462,8 +476,6 @@ function irAHome() {
   $("#home-cliente").textContent = VIALIX_CONFIG.NOMBRE_CLIENTE;
   actualizarBadgeCola();
   showView("view-home");
-  // v1.10.2: ¿esta identificación ya presentó la prueba preventiva de este año?
-  Tamizaje.pintarInicio();
 }
 
 /* ---------- Enfoque mental ---------- */
@@ -755,10 +767,11 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#btn-tipo-ocasional").addEventListener("click", () => elegirTipo("ocasional"));
   $("#btn-volver-tipo").addEventListener("click", renderInicio);
   $("#btn-iniciar-prueba").addEventListener("click", irAPrueba);
-  $("#btn-ir-teorica").addEventListener("click", () => ModTeorica.abrir());
+  // v1.13.0: con 3 intentos fuera de la referencia, primero el refuerzo
+  $("#btn-ir-teorica").addEventListener("click", () => (typeof Refuerzo !== "undefined" && Refuerzo.bloqueado("teorica") && !ModTeorica.hayPendiente()) ? Refuerzo.abrir("teorica") : ModTeorica.abrir());
   $("#btn-ir-headsense").addEventListener("click", () => ModTelemetria.abrir());
   $("#btn-ir-psicotest").addEventListener("click", () => ModPsicotest.abrir());
-  $("#btn-volver-prueba").addEventListener("click", irAHome);
+  $("#btn-volver-prueba").addEventListener("click", volverABienvenida);
   $("#btn-formulario-ocasional").href = VIALIX_CONFIG.URL_FORMULARIO_OCASIONAL;
   $("#btn-actualizar-datos").href = VIALIX_CONFIG.URL_ACTUALIZACION_DATOS;
 

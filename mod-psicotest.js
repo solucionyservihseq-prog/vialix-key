@@ -11,6 +11,7 @@ const ModPsicotest = (() => {
   let actual = null;     // id de la prueba
   let ejecucion = null;  // { detener }
   let ultimo = null;     // último resultado mostrado
+  let practica = null;   // v1.13.0: entrenamiento del refuerzo { alTerminar, alSalir }
   const esc = (t) => PruebasComun.esc(t);
 
   const ETIQUETAS = {
@@ -35,8 +36,10 @@ const ModPsicotest = (() => {
       ["desviacion_media_pct", "Desviación media", "%"]
     ],
     anticipacion: [
+      ["error_medio_abs_pct", "Error medio (% del tiempo oculto)", "%"],
+      ["error_medio_pct", "Error con signo (− antes / + tarde)", "%"],
       ["error_medio_abs_ms", "Error medio", "ms"],
-      ["error_medio_ms", "Error con signo (− antes / + tarde)", "ms"],
+      ["error_medio_ms", "Error con signo", "ms"],
       ["tendencia", "Tendencia", ""],
       ["error_max_abs_ms", "Error máximo", "ms"],
       ["anticipados", "Se adelantó", ""],
@@ -49,7 +52,8 @@ const ModPsicotest = (() => {
     const C = PSICOTEST_CONFIG;
     if (id === "reaccion") return `Referencia: tiempo medio ≤ ${C.REACCION.REF_TIEMPO_MEDIO_MS} ms y máximo ${C.REACCION.REF_ERRORES_MAX} errores.`;
     if (id === "bimanual") return `Referencia: ≥ ${C.BIMANUAL.REF_PCT_DENTRO}% dentro y máximo ${C.BIMANUAL.REF_SALIDAS_MAX} salidas.`;
-    return `Referencia: error medio ≤ ${C.ANTICIPACION.REF_ERROR_MEDIO_MS} ms y máximo ${C.ANTICIPACION.REF_OMISIONES_MAX} omisión.`;
+    const A = C.ANTICIPACION;
+    return `Referencia: error medio ≤ ${A.REF_ERROR_RELATIVO_PCT}% del tiempo que la bolita está oculta, sin llegar tarde en promedio más de ${A.REF_TARDE_MAX_PCT}% y máximo ${A.REF_OMISIONES_MAX} omisión. Adelantarse un poco es normal.`;
   }
 
   function tabla(id, r) {
@@ -60,7 +64,8 @@ const ModPsicotest = (() => {
     }).join("");
   }
 
-  function pildora(r) {
+  function pildora(r, id) {
+    if (id && typeof Refuerzo !== "undefined" && Refuerzo.bloqueado(id)) return `<span class="pildora alerta">🔒 Haz el refuerzo</span>`;
     if (!r) return `<span class="pildora">Pendiente</span>`;
     return r.resumen.dentro_referencia
       ? `<span class="pildora ok">Dentro de referencia</span>`
@@ -76,7 +81,7 @@ const ModPsicotest = (() => {
       return `
         <button type="button" class="prueba-item" data-prueba="${id}">
           <span class="prueba-icono">${p.icono}</span>
-          <span class="prueba-texto"><strong>${i + 1}. ${esc(p.nombre)}</strong>${pildora(ultimos[id])}</span>
+          <span class="prueba-texto"><strong>${i + 1}. ${esc(p.nombre)}</strong>${pildora(ultimos[id], id)}</span>
           <span class="prueba-flecha">›</span>
         </button>`;
     }).join("");
@@ -86,10 +91,12 @@ const ModPsicotest = (() => {
   /* ---------- Instrucciones y ejecución ---------- */
 
   function instrucciones(id) {
+    if (!practica && typeof Refuerzo !== "undefined" && Refuerzo.bloqueado(id)) return Refuerzo.abrir(id);   // v1.13.0
     actual = id;
     const p = Pruebas.CATALOGO[id];
-    $("#pt-instr-titulo").textContent = `${p.icono} ${p.nombre}`;
-    $("#pt-instr-lista").innerHTML = p.instrucciones.map((t) => `<li>${esc(t)}</li>`).join("");
+    $("#pt-instr-titulo").textContent = `${practica ? "Entrenamiento · " : ""}${p.icono} ${p.nombre}`;
+    const extra = practica ? ["Es un entrenamiento corto del módulo de refuerzo: no cuenta como intento."] : [];
+    $("#pt-instr-lista").innerHTML = extra.concat(p.instrucciones).map((t) => `<li>${esc(t)}</li>`).join("");
     $("#pt-instr-horizontal").classList.toggle("hidden", !p.horizontal);
     showView("view-pt-instr");
   }
@@ -140,7 +147,8 @@ const ModPsicotest = (() => {
     if (!p.cuentaPropia) await cuentaRegresiva();
     if ($("#pt-arena").classList.contains("hidden")) return; // salió durante la cuenta
     const inicio = new Date();
-    ejecucion = p.ejecutar($("#pt-lienzo"), (datos) => terminar(id, inicio, datos));
+    const ajustes = practica ? (TAMIZAJE_CONFIG.REFUERZO.PRACTICA || {})[id] : undefined;
+    ejecucion = p.ejecutar($("#pt-lienzo"), (datos) => terminar(id, inicio, datos), ajustes);
   }
 
   function cerrarArena() {
@@ -155,7 +163,19 @@ const ModPsicotest = (() => {
     if (ejecucion) ejecucion.detener();
     ejecucion = null;
     cerrarArena();
+    if (practica) { const p = practica; practica = null; return p.alSalir(); }
     instrucciones(actual);
+  }
+
+  // v1.13.0: entrenamiento del módulo de refuerzo (no se registra)
+  function practicar(id, callbacks) {
+    practica = callbacks;
+    instrucciones(id);
+  }
+
+  function volverDeInstrucciones() {
+    if (practica) { const p = practica; practica = null; return p.alSalir(); }
+    abrir();
   }
 
   /* ---------- Resultado ---------- */
@@ -163,6 +183,7 @@ const ModPsicotest = (() => {
   async function terminar(id, inicio, datos) {
     ejecucion = null;
     cerrarArena();
+    if (practica) { const p = practica; practica = null; return p.alTerminar(datos); }
     const recs = Pruebas.recomendaciones(id, datos.resumen);
     const resumen = { ...datos.resumen, recomendaciones: recs.join(" | ") };
     const r = PruebasComun.crearResultado(id, inicio, resumen, datos.ensayos);
@@ -224,7 +245,7 @@ const ModPsicotest = (() => {
     $("#btn-pt-resumen").addEventListener("click", resumen);
     $("#btn-pt-volver").addEventListener("click", irAPrueba);
     $("#btn-pt-comenzar").addEventListener("click", comenzar);
-    $("#btn-pt-volver-instr").addEventListener("click", abrir);
+    $("#btn-pt-volver-instr").addEventListener("click", volverDeInstrucciones);
     $("#btn-pt-salir").addEventListener("click", salir);
     $("#btn-pt-repetir").addEventListener("click", () => instrucciones(ultimo.prueba));
     $("#btn-pt-siguiente").addEventListener("click", siguiente);
@@ -232,5 +253,5 @@ const ModPsicotest = (() => {
     $("#btn-pt-resumen-volver").addEventListener("click", abrir);
   });
 
-  return { abrir };
+  return { abrir, practicar };
 })();

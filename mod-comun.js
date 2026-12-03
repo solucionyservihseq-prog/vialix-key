@@ -8,6 +8,47 @@
      en medio de una prueba cuando llega una versión nueva.
    ============================================================ */
 
+// v1.13.0: confirma antes de detener un recorrido más corto que el mínimo
+function confirmarDuracionMinima(inicioISO) {
+  const min = (typeof TELEMETRIA_CONFIG !== "undefined" && TELEMETRIA_CONFIG.DURACION_MIN_RECORRIDO_MIN) || 0;
+  if (!min || !inicioISO) return true;
+  const llevas = (Date.now() - Date.parse(inicioISO)) / 60000;
+  if (llevas >= min) return true;
+  return window.confirm(`Llevas ${Math.floor(llevas)} min de recorrido y el mínimo es ${min} min. Con menos tiempo la evaluación queda incompleta.\n\n¿Detener de todas formas?`);
+}
+
+// v1.13.0: botón que se activa solo si se mantiene presionado (celular en el bolsillo:
+// evita detener la medición por un toque sin querer). Con teclado (Enter) actúa directo.
+function botonMantener(boton, ms, alCompletar) {
+  let inicio = null, cuadro = null;
+  const pintar = (p) => boton.style.setProperty("--progreso", String(p));
+  const cancelar = () => {
+    inicio = null;
+    cancelAnimationFrame(cuadro);
+    pintar(0);
+  };
+  const paso = () => {
+    if (inicio == null) return;
+    const p = Math.min(1, (performance.now() - inicio) / ms);
+    pintar(p);
+    if (p >= 1) {
+      cancelar();
+      try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) { /* sin vibración */ }
+      alCompletar();
+    } else {
+      cuadro = requestAnimationFrame(paso);
+    }
+  };
+  boton.addEventListener("pointerdown", (e) => {
+    if (e.button != null && e.button > 0) return;
+    inicio = performance.now();
+    cuadro = requestAnimationFrame(paso);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((t) => boton.addEventListener(t, cancelar));
+  boton.addEventListener("contextmenu", (e) => e.preventDefault());
+  boton.addEventListener("click", (e) => { if (e.detail === 0) alCompletar(); });   // teclado
+}
+
 const PruebasComun = (() => {
   const CLAVES = {
     COLA: "vialix_pruebas_cola",
@@ -70,6 +111,11 @@ const PruebasComun = (() => {
       .filter((r) => r.identificacion === id)
       .forEach((r) => { if (!res[r.prueba] || r.fecha > res[r.prueba].fecha) res[r.prueba] = r; });
     return res;
+  }
+
+  // v1.13.0: todos los registros de una identificación, del más antiguo al más reciente
+  function todos(id = state.identificacion) {
+    return leer(CLAVES.HISTORIAL).filter((r) => r.identificacion === id).sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
   }
 
   /* ---------- Envío ---------- */
@@ -149,5 +195,5 @@ const PruebasComun = (() => {
   window.addEventListener("online", sincronizar);
   document.addEventListener("DOMContentLoaded", () => sincronizar());
 
-  return { esc, nuevoId, persona, enCurso, crearResultado, registrar, encolar, ultimos, textoEnvio, contarPendientes, sincronizar, listaRecomendaciones };
+  return { esc, nuevoId, persona, enCurso, crearResultado, registrar, encolar, ultimos, todos, textoEnvio, contarPendientes, sincronizar, listaRecomendaciones };
 })();

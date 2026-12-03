@@ -755,3 +755,81 @@ body.en-prueba { overflow: hidden; }
 .legal-documento ul { padding-left: 20px; }
 .legal-meta { font-size: 0.78rem !important; color: #7A8580 !important; }
 .legal-borrador { background: #FFF3CD; border: 2px dashed #C99A00; color: #6B5310 !important; font-weight: 800; border-radius: 8px; padding: 10px 12px; }
+
+/* ===== v1.13.0 ===== */
+/* Prueba preventiva en la bienvenida */
+.inicio-prueba { background: #F6F2FB; border: 1px solid #E2D6F2; border-radius: 14px; padding: 12px 14px; margin: 12px 0 16px; }
+.inicio-prueba .etiqueta { margin: 0 0 8px; }
+.inicio-prueba .btn-accion { margin: 10px 0 6px; }
+
+/* Evaluación de conocimiento: prohibido consultar */
+.teo-prohibido { background: #FCE4E4; border-left: 5px solid var(--rojo); border-radius: 10px; padding: 12px 14px; margin: 14px 0 10px; color: #7A1F1F; line-height: 1.45; }
+.teo-prohibido strong { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+.teo-prohibido span { display: block; margin-top: 6px; color: #5B2A2A; font-style: italic; }
+.teo-compromiso { margin: 6px 0 12px; }
+.btn-primario:disabled { opacity: 0.5; }
+.teo-recordatorio { margin: 6px 0 0; font-size: 0.82rem; font-weight: 700; color: #9B2C2C; text-align: center; }
+
+/* Telemetría: tiempo mínimo */
+.tel-minimo { margin: 6px 0 0; font-size: 0.85rem; font-weight: 700; color: #F5C518; }
+.medir-cabecera .tel-minimo { color: var(--verde-oscuro); }
+
+/* Botón flotante de ayuda por WhatsApp */
+.ayuda-wsp { position: fixed; right: 14px; bottom: 16px; z-index: 90; display: flex; align-items: flex-end; gap: 10px; }
+.ayuda-wsp.hidden { display: none; }
+.ayuda-boton { width: 64px; height: 64px; border-radius: 50%; background: #1FA855; color: #fff; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.25); font-size: 1.6rem; line-height: 1; }
+.ayuda-boton small { font-size: 0.62rem; font-weight: 800; margin-top: 2px; }
+.ayuda-burbuja { position: relative; background: #FFF4C7; border-left: 5px solid #1FA855; border-radius: 12px; padding: 10px 34px 10px 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.18); max-width: 210px; font-size: 0.9rem; color: #1F2D27; }
+.ayuda-burbuja strong { display: block; }
+.ayuda-cerrar { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #1FA855; background: transparent; color: #1FA855; font-weight: 800; line-height: 1; cursor: pointer; }
+
+/* Espacio para que el botón de ayuda no tape lo último de cada pantalla */
+body { padding-bottom: 88px; }
+
+/* v1.13.0 · Telemetría en el bolsillo */
+.campo-titulo { font-weight: 600; margin: 14px 0 6px; }
+.montaje-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.montaje-opcion { display: flex; gap: 8px; align-items: flex-start; border: 2px solid #DDE3E0; border-radius: 12px; padding: 10px; cursor: pointer; background: #fff; }
+.montaje-opcion:has(input:checked) { border-color: #00843D; background: #EEF8F2; }
+.montaje-opcion input { margin-top: 3px; accent-color: #00843D; }
+.montaje-opcion span { display: flex; flex-direction: column; line-height: 1.25; }
+.montaje-opcion small { color: #5F6B66; font-size: 12px; margin-top: 2px; }
+.mantener { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.mantener::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--progreso, 0) * 100%); background: rgba(255, 255, 255, 0.35); pointer-events: none; }
+.mantener > * { position: relative; z-index: 1; }
+.mantener small { font-weight: 400; opacity: 0.9; }
+
+/* v1.13.0 · Reporte PDF */
+.reporte-bloque { margin: 18px 0 8px; padding-top: 14px; border-top: 1px dashed #CFD8D3; }
+.reporte-bloque .btn-primario:disabled { opacity: .5; }
+
+/* v1.13.0 · Módulo de refuerzo */
+.ref-aviso { background: #FFF6E5; border-left: 4px solid #E0A100; border-radius: 10px; padding: 10px 12px; margin: 8px 0 14px; font-size: 14px; }
+.ref-tema { border: 1px solid #E3E8E5; border-radius: 12px; padding: 12px; margin: 10px 0; text-align: left; }
+.ref-tema h3 { margin: 0 0 6px; font-size: 16px; color: #00843D; }
+.ref-tema ul { padding-left: 18px; margin: 6px 0; }
+.ref-tema li { margin: 4px 0; }
+.ref-ejemplo { background: #EEF6FF; border-radius: 10px; padding: 9px 11px; margin: 8px 0; font-size: 14px; }
+.ref-pregunta { border-top: 1px solid #EEF1EF; padding-top: 8px; margin-top: 8px; }
+.ref-enunciado { font-weight: 600; margin: 4px 0; }
+.ref-correcta { color: #00843D; font-weight: 600; margin: 4px 0; }
+.ref-progreso { font-size: 13px; color: #5F6B66; margin: 6px 0; }
+.ref-opciones { display: grid; gap: 8px; margin: 8px 0; }
+.ref-opcion { text-align: left; padding: 12px; border: 2px solid #DDE3E0; border-radius: 10px; background: #fff; font-size: 15px; cursor: pointer; }
+.ref-opcion.correcta { border-color: #00843D; background: #EEF8F2; }
+.ref-opcion.incorrecta { border-color: #D64545; background: #FDEEEE; }
+.ref-retro { background: #F6F8F7; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+.ref-feedback { background: #FFF6E5; border-radius: 10px; padding: 9px 11px; margin: 8px 0; font-size: 14px; }
+.ref-feedback.ok { background: #EEF8F2; }
+
+/* v1.13.0 · Calificación con caritas */
+.satisf { position: fixed; inset: 0; background: rgba(20, 30, 25, .55); display: flex; align-items: flex-end; justify-content: center; z-index: 3000; }
+.satisf.hidden { display: none; }
+.satisf-caja { background: #fff; width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; padding: 18px 16px 22px; box-shadow: 0 -6px 24px rgba(0,0,0,.2); }
+.satisf-caja h2 { font-size: 18px; margin: 4px 0 12px; }
+.satisf-caras { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+.satisf-cara { background: none; border: 2px solid transparent; border-radius: 12px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; font-size: 11.5px; color: #3D4643; }
+.satisf-cara svg { width: 46px; height: 46px; opacity: .55; transition: transform .15s, opacity .15s; }
+.satisf-cara.activa { border-color: #00843D; background: #F2FAF5; }
+.satisf-cara.activa svg, .satisf-cara:hover svg { opacity: 1; transform: scale(1.1); }
+.satisf-caja textarea { width: 100%; box-sizing: border-box; border: 1px solid #CFD8D3; border-radius: 10px; padding: 8px; font: inherit; }
