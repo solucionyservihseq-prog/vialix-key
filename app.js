@@ -454,6 +454,8 @@ async function irAPrueba() {
       const detalle = hs.perfil === "B"
         ? `riesgo ${{ bajo: "bajo", medio: "medio", alto: "alto" }[met.nivel_riesgo] || "--"} · ${met.eventos_por_hora ?? "--"} eventos/h`
         : `${met.pct_riesgo ?? "--"}% en postura de riesgo`;
+      const corto = !hs.modo_demo && !recorridoSuficiente(met.duracion_seg);
+      if (corto) return estado($("#estado-headsense"), `⏱ Último recorrido de ${Math.round((met.duracion_seg || 0) / 60)} min: muy corto, no se califica. Haz uno de al menos ${TELEMETRIA_CONFIG.DURACION_MIN_RECORRIDO_MIN} min`, false);
       estado($("#estado-headsense"), `${veh ? veh.icono + " " : ""}Última medición: ${new Date(hs.inicio).toLocaleDateString()} · ${detalle}${bloq("practica") ? REF : ""}`, null);
     }
   } catch (e) {

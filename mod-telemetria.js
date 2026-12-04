@@ -327,6 +327,7 @@ const ModTelemetria = (() => {
   function mostrarResultado(sesion) {
     b.sesionMostrada = sesion;
     Chasis.renderResultado($("#telb-resultado-contenido"), sesion);
+    pintarAvisoRecorridoCorto($("#telb-resultado-contenido"), sesion);
     const estado = $("#telb-resultado-estado");
     if (sesion.sincronizada) {
       estado.textContent = "✓ Medición guardada en Google Sheets";

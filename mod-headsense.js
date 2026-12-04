@@ -271,6 +271,8 @@ const ModHeadsense = (() => {
   function registrarPractica(sesion) {
     if (sesion.modo_demo) return;
     const m = sesion.metricas || {};
+    // v1.13.0: menos del minimo de minutos -> no se califica ni cuenta como intento
+    if (!recorridoSuficiente(m.duracion_seg)) return;
     const perfilB = sesion.perfil === "B";
     const resumen = {
       perfil: sesion.perfil || "A",
@@ -292,6 +294,7 @@ const ModHeadsense = (() => {
     if (sesion.perfil === "B") return ModTelemetria.mostrarResultado(sesion);
     hs.sesionMostrada = sesion;
     Analisis.renderResultado($("#hs-resultado-contenido"), sesion, HEADSENSE_CONFIG);
+    pintarAvisoRecorridoCorto($("#hs-resultado-contenido"), sesion);
     const estado = $("#hs-resultado-estado");
     if (sesion.sincronizada) {
       estado.textContent = "✓ Sesión guardada en Google Sheets";

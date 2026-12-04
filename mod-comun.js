@@ -14,7 +14,27 @@ function confirmarDuracionMinima(inicioISO) {
   if (!min || !inicioISO) return true;
   const llevas = (Date.now() - Date.parse(inicioISO)) / 60000;
   if (llevas >= min) return true;
-  return window.confirm(`Llevas ${Math.floor(llevas)} min de recorrido y el mínimo es ${min} min. Con menos tiempo la evaluación queda incompleta.\n\n¿Detener de todas formas?`);
+  return window.confirm(`Llevas ${Math.floor(llevas)} min de recorrido y el mínimo es ${min} min. Un recorrido más corto NO se califica ni cuenta como intento.\n\n¿Detener de todas formas?`);
+}
+
+// v1.13.0: un recorrido más corto que el mínimo no alcanza para una calificación verídica
+function recorridoSuficiente(duracionSeg) {
+  const min = (typeof TELEMETRIA_CONFIG !== "undefined" && TELEMETRIA_CONFIG.DURACION_MIN_RECORRIDO_MIN) || 0;
+  return !min || duracionSeg == null || duracionSeg >= min * 60;
+}
+function avisoRecorridoCorto(duracionSeg) {
+  const min = TELEMETRIA_CONFIG.DURACION_MIN_RECORRIDO_MIN;
+  const llevo = Math.round((duracionSeg || 0) / 6) / 10;
+  return `⏱ Este recorrido duró ${String(llevo).replace(".", ",")} min. El mínimo es ${min} min, así que <strong>no se califica ni cuenta como intento</strong>. Haz un nuevo recorrido de al menos ${min} minutos con la app abierta.`;
+}
+function pintarAvisoRecorridoCorto(contenedor, sesion) {
+  if (!contenedor || !sesion || sesion.modo_demo) return;
+  const m = sesion.metricas || {};
+  if (recorridoSuficiente(m.duracion_seg)) return;
+  const aviso = document.createElement("div");
+  aviso.className = "aviso-recorrido-corto";
+  aviso.innerHTML = avisoRecorridoCorto(m.duracion_seg);
+  contenedor.prepend(aviso);
 }
 
 // v1.13.0: botón que se activa solo si se mantiene presionado (celular en el bolsillo:
