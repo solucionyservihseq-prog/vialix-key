@@ -42,6 +42,8 @@ const ModHeadsense = (() => {
     if (radio) radio.checked = true;
     if (!$("#hs-placa").value) $("#hs-placa").value = state.placa || "";
     $("#hs-error").classList.add("hidden");
+    $("#hs-bloqueo").classList.add("hidden");
+    $("#btn-hs-activar").textContent = "Activar sensores y calibrar";
     actualizarPendientes();
     showView("view-hs-preparar");
   }
@@ -57,7 +59,10 @@ const ModHeadsense = (() => {
     const boton = $("#btn-hs-activar");
     const error = $("#hs-error");
     const demo = $("#hs-demo").checked;
+    const aviso = $("#hs-bloqueo");
+    let textoBoton = "Activar sensores y calibrar";
     error.classList.add("hidden");
+    if (!demo) Pantalla.pedir();   // v1.14.0
     lsSet(CLAVE_MONTAJE, $('input[name="hs-montaje"]:checked').value);
     boton.disabled = true;
     boton.textContent = "Activando sensores…";
@@ -67,15 +72,20 @@ const ModHeadsense = (() => {
         const permiso = await Sensor.pedirPermiso();
         if (!permiso) throw new Error("No se dio permiso para usar los sensores de movimiento. Actívalo en los ajustes del navegador e inténtalo de nuevo.");
       }
+      if (!demo && !(await Pantalla.lista(aviso))) {
+        textoBoton = "Continuar";
+        return;
+      }
       const ok = await Sensor.iniciar({ modoDemo: demo });
       if (!ok) throw new Error("Este celular no está enviando datos del giroscopio. Usa un celular con giroscopio o marca “Modo demostración”.");
       calibrar(demo);
     } catch (err) {
+      Pantalla.soltar();
       error.textContent = err.message;
       error.classList.remove("hidden");
     } finally {
       boton.disabled = false;
-      boton.textContent = "Activar sensores y calibrar";
+      boton.textContent = textoBoton;
     }
   }
 
@@ -84,6 +94,10 @@ const ModHeadsense = (() => {
   function calibrar(demo) {
     showView("view-hs-calibrar");
     PruebasComun.enCurso(true);
+    // v1.14.0: si la app se cierra al calibrar, también queda registrado el intento
+    const calibrando = crearSesion(demo);
+    hs.idCalibrando = calibrando.id;
+    Autoguardado.iniciar(calibrando, "calibrando");
     const duracion = HEADSENSE_CONFIG.DURACION_CALIBRACION_SEG * 1000;
     const texto = $("#hs-calibrar-texto");
     const progreso = $("#hs-calibrar-progreso");
@@ -113,6 +127,7 @@ const ModHeadsense = (() => {
   function cancelarCalibracion() {
     clearInterval(hs.calibracion);
     Sensor.detener();
+    Autoguardado.terminar(hs.idCalibrando);
     PruebasComun.enCurso(false);
     abrir();
   }
@@ -132,10 +147,8 @@ const ModHeadsense = (() => {
     hs.wakeLock = null;
   }
 
-  async function medir(demo) {
-    const cfg = HEADSENSE_CONFIG;
-    const montaje = $('input[name="hs-montaje"]:checked').value;
-    hs.sesion = {
+  function crearSesion(demo) {
+    return {
       id: PruebasComun.nuevoId(),
       inicio: new Date().toISOString(),
       fin: null,
@@ -145,7 +158,7 @@ const ModHeadsense = (() => {
       tipo_vehiculo: hs.vehiculo ? hs.vehiculo.id : "vehiculo",
       perfil: "A",
       placa: $("#hs-placa").value.trim().toUpperCase(),
-      montaje,
+      montaje: $('input[name="hs-montaje"]:checked').value,
       modo_demo: demo,
       lat: "",
       lng: "",
@@ -153,6 +166,12 @@ const ModHeadsense = (() => {
       metricas: null,
       sincronizada: false
     };
+  }
+
+  async function medir(demo) {
+    const cfg = HEADSENSE_CONFIG;
+    hs.sesion = crearSesion(demo);
+    const montaje = hs.sesion.montaje;
     $("#hs-medir-demo").classList.toggle("hidden", !demo);
     showView("view-hs-medir");
     await pantallaEncendida();
@@ -164,8 +183,12 @@ const ModHeadsense = (() => {
     const reencuadre = cfg.DERIVA.REENCUADRE_RUMBO === "auto" ? !!hs.sesion.placa : cfg.DERIVA.REENCUADRE_RUMBO === true;
     hs.deriva = Sensor.crearCorrectorDeriva(cfg.DERIVA, { reencuadre });
 
+    document.querySelectorAll(".auto-pausa").forEach((el) => el.classList.add("hidden"));
+    Autoguardado.iniciar(hs.sesion, "midiendo", () => hs.deriva && hs.deriva.resumen());   // v1.14.0
+
     clearInterval(hs.muestreo);
     hs.muestreo = setInterval(() => {
+      if (document.visibilityState === "hidden") return;   // v1.14.0: oculta, el sensor no da datos nuevos
       const l = Sensor.lectura();
       if (!l) return;
       const a = Sensor.angulosCabeza(hs.qBase, l, montaje);
@@ -195,7 +218,7 @@ const ModHeadsense = (() => {
       ultimoRefresco = ahora;
       const m = hs.sesion.muestras;
       const ultima = m[m.length - 1];
-      $("#hs-medir-tiempo").textContent = Analisis.fmtDuracion((performance.now() - t0) / 1000);
+      $("#hs-medir-tiempo").textContent = Analisis.fmtDuracion(Math.floor(Analisis.tiempoMedidoSeg(m)));
       if (ultima) {
         pintarAngulo("flexion", ultima[1]);
         pintarAngulo("rotacion", ultima[2]);
@@ -250,10 +273,12 @@ const ModHeadsense = (() => {
     PruebasComun.enCurso(false);
 
     if (sesion.muestras.length < 2) {
+      Autoguardado.terminar(sesion.id);
       alert("La medición fue demasiado corta. No se guardó.");
       abrir();
       return;
     }
+    Autoguardado.detenida(sesion, sesion.deriva);
     sesion.metricas = Analisis.calcularMetricas(sesion.muestras, HEADSENSE_CONFIG);
     showView("view-hs-enviando");
     try {
@@ -263,6 +288,7 @@ const ModHeadsense = (() => {
     }
     await Almacen.enviarSesion(sesion);
     registrarPractica(sesion);
+    Autoguardado.terminar(sesion.id);
     mostrarResultado(sesion);
   }
 
@@ -285,7 +311,13 @@ const ModHeadsense = (() => {
       // v1.13.0: recomendaciones del recorrido (para el reporte PDF y la hoja)
       recomendaciones: perfilB && typeof Chasis !== "undefined" ? Chasis.recomendaciones(m, sesion.tipo_vehiculo).join(" | ") : ""
     };
-    PruebasComun.registrar(PruebasComun.crearResultado("practica", new Date(sesion.inicio), resumen, []));
+    const r = PruebasComun.crearResultado("practica", new Date(sesion.inicio), resumen, []);
+    if (sesion.recuperada) {
+      // v1.14.0: recorrido recuperado al reabrir. Los datos son los de quien lo grabó, y no se registra dos veces
+      if (PruebasComun.todos(sesion.identificacion).some((x) => x.resumen && x.resumen.sesion_telemetria_id === sesion.id)) return;
+      Object.assign(r, { nombre: sesion.usuario, identificacion: sesion.identificacion, placa: sesion.placa || r.placa, fin: sesion.fin });
+    }
+    PruebasComun.registrar(r);
   }
 
   /* ---------- Resultado e historial ---------- */
@@ -361,13 +393,15 @@ const ModHeadsense = (() => {
 
   async function abrirDelHistorial(id) {
     const s = await Almacen.obtenerSesion(id);
+    if (s && s.interrumpida && s.muestras.length < 2) return alert("Este intento se cortó antes de empezar a medir.");
     if (s) mostrarResultado(s);
   }
 
   // Último resultado de HEADSENSE del conductor, para el menú de la prueba
   async function ultimo() {
     const sesiones = (await Almacen.listarSesiones()).filter((s) => s.identificacion === state.identificacion);
-    return sesiones[0] || null;
+    // v1.14.0: un intento cortado no tapa el último recorrido completo
+    return sesiones.find((s) => !s.interrumpida) || sesiones[0] || null;
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -375,7 +409,7 @@ const ModHeadsense = (() => {
     $("#btn-hs-volver").addEventListener("click", () => ModTelemetria.abrir());
     $("#btn-hs-cancelar-calib").addEventListener("click", cancelarCalibracion);
     $("#btn-hs-recentrar").addEventListener("click", () => { if (hs.deriva) hs.deriva.recentrar(hs.ultimaRotCruda); });
-    $("#btn-hs-detener").addEventListener("click", () => { if (hs.sesion && confirmarDuracionMinima(hs.sesion.inicio)) detener(); });
+    $("#btn-hs-detener").addEventListener("click", () => { if (hs.sesion && confirmarDuracionMinima(hs.sesion.muestras)) detener(); });
     $("#btn-hs-csv").addEventListener("click", descargarCSV);
     $("#btn-hs-borrar").addEventListener("click", borrar);
     $("#btn-hs-fin").addEventListener("click", irAPrueba);

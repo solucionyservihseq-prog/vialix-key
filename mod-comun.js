@@ -9,13 +9,61 @@
    ============================================================ */
 
 // v1.13.0: confirma antes de detener un recorrido más corto que el mínimo
-function confirmarDuracionMinima(inicioISO) {
+// v1.14.0: cuenta solo el tiempo medido, no el reloj desde que empezó
+function confirmarDuracionMinima(muestras) {
   const min = (typeof TELEMETRIA_CONFIG !== "undefined" && TELEMETRIA_CONFIG.DURACION_MIN_RECORRIDO_MIN) || 0;
-  if (!min || !inicioISO) return true;
-  const llevas = (Date.now() - Date.parse(inicioISO)) / 60000;
+  if (!min || !muestras) return true;
+  const llevas = Analisis.tiempoMedidoSeg(muestras) / 60;
   if (llevas >= min) return true;
-  return window.confirm(`Llevas ${Math.floor(llevas)} min de recorrido y el mínimo es ${min} min. Un recorrido más corto NO se califica ni cuenta como intento.\n\n¿Detener de todas formas?`);
+  return window.confirm(`Llevas ${Math.floor(llevas)} min medidos y el mínimo es ${min} min. Un recorrido más corto NO se califica ni cuenta como intento.\n\n¿Detener de todas formas?`);
 }
+
+// v1.14.0: ¿el celular deja mantener la pantalla encendida? Si se bloquea, la práctica
+// deja de medir. Se pide en el mismo toque del botón (algunos navegadores lo exigen) y
+// se revisa antes de calibrar, para avisar cuando todavía se puede corregir.
+const Pantalla = (() => {
+  let pedido = null;
+  const BATERIA_BAJA = 0.2;
+
+  function pedir() {
+    soltar();
+    pedido = "wakeLock" in navigator
+      ? navigator.wakeLock.request("screen").catch((e) => { console.warn("Pantalla encendida:", e); return null; })
+      : Promise.resolve(undefined);
+  }
+
+  function soltar() {
+    const p = pedido;
+    pedido = null;
+    if (p) p.then((l) => { if (l) return l.release(); }).catch(() => {});
+  }
+
+  // Devuelve "" si todo está bien, o el aviso para el conductor
+  async function problema() {
+    let lock = await (pedido || Promise.resolve(null));
+    if (lock && lock.released) { pedir(); lock = await pedido; }   // el aviso de permisos pudo soltarla
+    if (lock === undefined) return "Este navegador no puede mantener la pantalla encendida. Abre VIALIX KEY en <strong>Chrome actualizado</strong> (en iPhone, Safari).";
+    if (lock === null) return "Tu celular no deja mantener la pantalla encendida y puede bloquearse solo. <strong>Quita el ahorro de batería</strong>.";
+    try {
+      const bat = navigator.getBattery ? await navigator.getBattery() : null;
+      if (bat && !bat.charging && bat.level <= BATERIA_BAJA) return `Tienes la batería en <strong>${Math.round(bat.level * 100)}%</strong> y el celular puede bloquearse solo. <strong>Cárgalo y quita el ahorro de batería</strong>.`;
+    } catch (e) { /* el navegador no informa la batería */ }
+    return "";
+  }
+
+  // true = se puede seguir. La primera vez avisa y espera; si vuelve a tocar el botón, sigue
+  async function lista(aviso) {
+    const texto = await problema();
+    const yaAvisado = !aviso.classList.contains("hidden");
+    if (!texto || yaAvisado) { aviso.classList.add("hidden"); return true; }
+    aviso.innerHTML = `🔒 ${texto} Con el celular bloqueado no se mide el recorrido.<br>Cuando lo corrijas, toca <strong>Continuar</strong>. Si no puedes, también puedes continuar: revisa que no se bloquee.`;
+    aviso.classList.remove("hidden");
+    soltar();
+    return false;
+  }
+
+  return { pedir, soltar, lista };
+})();
 
 // v1.13.0: un recorrido más corto que el mínimo no alcanza para una calificación verídica
 function recorridoSuficiente(duracionSeg) {
@@ -25,7 +73,7 @@ function recorridoSuficiente(duracionSeg) {
 function avisoRecorridoCorto(duracionSeg) {
   const min = TELEMETRIA_CONFIG.DURACION_MIN_RECORRIDO_MIN;
   const llevo = Math.round((duracionSeg || 0) / 6) / 10;
-  return `⏱ Este recorrido duró ${String(llevo).replace(".", ",")} min. El mínimo es ${min} min, así que <strong>no se califica ni cuenta como intento</strong>. Haz un nuevo recorrido de al menos ${min} minutos con la app abierta.`;
+  return `⏱ Este recorrido midió ${String(llevo).replace(".", ",")} min. El mínimo es ${min} min, así que <strong>no se califica ni cuenta como intento</strong>. Haz un nuevo recorrido de al menos ${min} minutos con la app abierta.`;
 }
 function pintarAvisoRecorridoCorto(contenedor, sesion) {
   if (!contenedor || !sesion || sesion.modo_demo) return;
@@ -95,6 +143,7 @@ const PruebasComun = (() => {
   // Mientras haya una prueba o medición en curso, VIALIX KEY no se recarga sola
   function enCurso(valor) {
     window.VIALIX_PRUEBA_EN_CURSO = !!valor;
+    if (!valor) Pantalla.soltar();
   }
 
   /* ---------- Resultados ---------- */

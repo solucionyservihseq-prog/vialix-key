@@ -590,7 +590,7 @@ const Chasis = (() => {
 
   function metricas(muestras, estado, C) {
     const n = muestras.length;
-    const duracion = n > 1 ? (muestras[n - 1][0] - muestras[0][0]) / 1000 : 0;
+    const duracion = Analisis.tiempoMedidoSeg(muestras);   // v1.14.0: sin los ratos en segundo plano
     const contar = (tipo) => estado.eventos.filter((ev) => ev.tipo === tipo).length;
     const m = {
       duracion_seg: r1(duracion),

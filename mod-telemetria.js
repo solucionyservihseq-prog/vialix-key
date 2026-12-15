@@ -73,6 +73,8 @@ const ModTelemetria = (() => {
     if (!$("#telb-placa").value) $("#telb-placa").value = v.id === "motocicleta" ? (state.placa || "") : "";
     $("#telb-campo-placa").classList.toggle("hidden", v.id !== "motocicleta");
     $("#telb-error").classList.add("hidden");
+    $("#telb-bloqueo").classList.add("hidden");
+    $("#btn-telb-activar").textContent = "Activar sensores y calibrar";
     showView("view-telb-preparar");
   }
 
@@ -105,7 +107,10 @@ const ModTelemetria = (() => {
     const boton = $("#btn-telb-activar");
     const error = $("#telb-error");
     const demo = $("#telb-demo").checked;
+    const aviso = $("#telb-bloqueo");
+    let textoBoton = "Activar sensores y calibrar";
     error.classList.add("hidden");
+    if (!demo) Pantalla.pedir();   // v1.14.0
     boton.disabled = true;
     boton.textContent = "Activando sensores…";
     try {
@@ -117,14 +122,19 @@ const ModTelemetria = (() => {
           if (!(await permisoUbicacion())) throw new Error("Activa la ubicación (GPS) y dale permiso a VIALIX KEY: con el celular en el bolsillo la app la necesita para medir frenadas y curvas.");
         }
       }
+      if (!demo && !(await Pantalla.lista(aviso))) {
+        textoBoton = "Continuar";
+        return;
+      }
       lsSet(CLAVE_MONTAJE, montaje());
       calibrarB(demo);
     } catch (err) {
+      Pantalla.soltar();
       error.textContent = err.message;
       error.classList.remove("hidden");
     } finally {
       boton.disabled = false;
-      boton.textContent = "Activar sensores y calibrar";
+      boton.textContent = textoBoton;
     }
   }
 
@@ -133,6 +143,9 @@ const ModTelemetria = (() => {
   async function calibrarB(demo) {
     showView("view-telb-calibrar");
     PruebasComun.enCurso(true);
+    // v1.14.0: si la app se cierra al calibrar, también queda registrado el intento
+    b.calib = null;
+    Autoguardado.iniciar(crearSesion(demo), "calibrando");
     const texto = $("#telb-calibrar-texto");
     const progreso = $("#telb-calibrar-progreso");
     const duracion = C().DURACION_CALIBRACION_SEG * 1000;
@@ -164,6 +177,7 @@ const ModTelemetria = (() => {
           iniciarMedicionB(demo);
         } catch (err) {
           Chasis.detener();
+          Autoguardado.terminar(b.idCalibrando);
           PruebasComun.enCurso(false);
           prepararB(b.vehiculo);
           $("#telb-error").textContent = err.message;
@@ -173,6 +187,7 @@ const ModTelemetria = (() => {
     };
     const ok = await Chasis.iniciar({ modoDemo: demo, alLeer });
     if (!ok) {
+      Autoguardado.terminar(b.idCalibrando);
       PruebasComun.enCurso(false);
       prepararB(b.vehiculo);
       $("#telb-error").textContent = "Este celular no está enviando datos de movimiento. Usa un celular con acelerómetro y giroscopio, o marca “Modo demostración”.";
@@ -182,6 +197,7 @@ const ModTelemetria = (() => {
 
   function cancelarCalibracion() {
     Chasis.detener();
+    Autoguardado.terminar(b.idCalibrando);
     b.procesador = null;
     PruebasComun.enCurso(false);
     prepararB(b.vehiculo);
@@ -193,15 +209,16 @@ const ModTelemetria = (() => {
     try { if ("wakeLock" in navigator) b.wakeLock = await navigator.wakeLock.request("screen"); } catch (e) { /* sin bloqueo */ }
   }
 
-  function iniciarMedicionB(demo) {
-    b.sesion = {
+  function crearSesion(demo) {
+    const modo = b.calib ? b.calib.montaje : montaje();
+    const sesion = {
       id: PruebasComun.nuevoId(),
       inicio: new Date().toISOString(),
       fin: null,
       usuario: state.conductor || "",
       identificacion: state.identificacion || "",
       // El montaje viaja en la etiqueta para no cambiar las columnas del backend de HEADSENSE
-      etiqueta: `${b.calib.montaje === "bolsillo" ? "[Bolsillo] " : "[Soporte] "}${$("#telb-etiqueta").value.trim() || "Prueba preventiva"}`,
+      etiqueta: `${modo === "bolsillo" ? "[Bolsillo] " : "[Soporte] "}${$("#telb-etiqueta").value.trim() || "Prueba preventiva"}`,
       placa: $("#telb-placa").value.trim().toUpperCase(),
       tipo_vehiculo: b.vehiculo.id,
       perfil: "B",
@@ -212,12 +229,20 @@ const ModTelemetria = (() => {
       metricas: null,
       sincronizada: false
     };
+    b.idCalibrando = sesion.id;
+    return sesion;
+  }
+
+  function iniciarMedicionB(demo) {
+    b.sesion = crearSesion(demo);
     b.t0 = performance.now();
     const bolsillo = b.calib.montaje === "bolsillo";
     b.procesador = bolsillo
       ? Chasis.crearProcesadorBolsillo(CB(), b.calib, { alAlerta: mostrarAlerta })
       : Chasis.crearProcesador(C(), b.calib, { alAlerta: mostrarAlerta });
     if (bolsillo) seguirGps(demo);
+    document.querySelectorAll(".auto-pausa").forEach((el) => el.classList.add("hidden"));
+    Autoguardado.iniciar(b.sesion, "midiendo", () => b.procesador && b.procesador.estado());   // v1.14.0
     $("#telb-demo-aviso").classList.toggle("hidden", !demo);
     $("#telb-contadores").innerHTML = "";
     showView("view-telb-medir");
@@ -254,7 +279,7 @@ const ModTelemetria = (() => {
   }
 
   function medirLectura(l) {
-    if (!b.sesion) return;
+    if (!b.sesion || document.visibilityState === "hidden") return;   // v1.14.0: fuera de la pantalla no cuenta
     // Tiempo relativo al inicio de la medición: así quedan los eventos y las muestras
     const rel = { ...l, t: l.t - b.t0 };
     b.procesador.procesar(rel);
@@ -264,7 +289,7 @@ const ModTelemetria = (() => {
   // Pantalla mínima: el conductor NO debe mirar el celular mientras conduce
   function actualizarPantalla() {
     if (!b.sesion) return;
-    $("#telb-tiempo").textContent = Analisis.fmtDuracion((performance.now() - b.t0) / 1000);
+    $("#telb-tiempo").textContent = Analisis.fmtDuracion(Math.floor(Analisis.tiempoMedidoSeg(b.sesion.muestras)));
     const ev = b.procesador.estado().eventos;
     const n = (tipo) => ev.filter((e) => e.tipo === tipo).length;
     $("#telb-contadores").innerHTML = [
@@ -310,15 +335,18 @@ const ModTelemetria = (() => {
     PruebasComun.enCurso(false);
 
     if (sesion.muestras.length < 2) {
+      Autoguardado.terminar(sesion.id);
       alert("La medición fue demasiado corta. No se guardó.");
       prepararB(b.vehiculo);
       return;
     }
+    Autoguardado.detenida(sesion, estado);
     sesion.metricas = Chasis.metricas(sesion.muestras, estado, C());
     showView("view-hs-enviando");
     try { await Almacen.guardarSesion(sesion); } catch (err) { console.warn("No se pudo guardar en el celular:", err); }
     await Almacen.enviarSesion(sesion);
     ModHeadsense.registrarPractica(sesion);
+    Autoguardado.terminar(sesion.id);
     mostrarResultado(sesion);
   }
 
@@ -371,7 +399,7 @@ const ModTelemetria = (() => {
     $("#btn-telb-volver").addEventListener("click", abrir);
     $("#btn-telb-cancelar-calib").addEventListener("click", cancelarCalibracion);
     // v1.13.0: mantener presionado 3 s (el celular puede ir en el bolsillo con la pantalla encendida)
-    botonMantener($("#btn-telb-detener"), 3000, () => { if (b.sesion && confirmarDuracionMinima(b.sesion.inicio)) detenerB(); });
+    botonMantener($("#btn-telb-detener"), 3000, () => { if (b.sesion && confirmarDuracionMinima(b.sesion.muestras)) detenerB(); });
     document.querySelectorAll('input[name="telb-montaje"]').forEach((r) => r.addEventListener("change", pintarInstrucciones));
     $("#btn-telb-alerta-ok").addEventListener("click", cerrarAlerta);
     $("#btn-telb-alerta-emergencia").addEventListener("click", irAEmergencias);

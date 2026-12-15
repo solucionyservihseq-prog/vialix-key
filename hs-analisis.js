@@ -76,12 +76,28 @@ const Analisis = (() => {
 
   /* ---------- Métricas ---------- */
 
+  // v1.14.0: solo cuenta el tiempo realmente medido. Un hueco de más de 2 s entre
+  // muestras (app en segundo plano, pantalla bloqueada) no suma. Sirve para los dos
+  // perfiles. Recuerda hasta dónde iba, para no recorrer todo en cada refresco.
+  const HUECO_MAX_MS = 2000;
+  const avances = new WeakMap();
+  function tiempoMedidoSeg(m) {
+    if (!m || m.length < 2) return 0;
+    const a = avances.get(m) || { i: 1, ms: 0 };
+    for (; a.i < m.length; a.i++) {
+      const dt = m[a.i][T] - m[a.i - 1][T];
+      if (dt > 0 && dt <= HUECO_MAX_MS) a.ms += dt;
+    }
+    avances.set(m, a);
+    return a.ms / 1000;
+  }
+
   function calcularMetricas(m, cfg) {
     if (!m || m.length < 2) return null;
     const U = cfg.UMBRALES;
     const E = cfg.EVENTOS;
     const n = m.length;
-    const duracionSeg = (m[n - 1][T] - m[0][T]) / 1000;
+    const duracionSeg = tiempoMedidoSeg(m);
 
     // Tiempo por zona. Se ignoran huecos largos (p. ej. si el celular se bloqueó)
     const maxDt = (1000 / cfg.FRECUENCIA_MUESTREO_HZ) * 5;
@@ -499,6 +515,7 @@ const Analisis = (() => {
     esc,
     fmtDuracion,
     calcularMetricas,
+    tiempoMedidoSeg,
     aCSV,
     desdeCSV,
     descargar,

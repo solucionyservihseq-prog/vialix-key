@@ -255,6 +255,7 @@
         <input type="checkbox" id="hs-demo">
         Modo demostración (datos simulados, para probar sin giroscopio)
       </label>
+      <p id="hs-bloqueo" class="auto-bloqueo hidden" role="alert"></p>
       <p id="hs-error" class="error hidden"></p>
       <button type="button" id="btn-hs-activar" class="btn-primario">Activar sensores y calibrar</button>
       <p id="hs-pendientes" class="cola-info hidden"></p>
@@ -280,6 +281,7 @@
         <p class="etiqueta">Grabando <span class="punto-rec"></span></p>
         <p class="medir-tiempo" id="hs-medir-tiempo">00:00</p>
         <p class="tel-minimo">Mínimo <span class="tel-min-minutos">10</span> min · app abierta</p>
+        <p class="auto-pausa hidden"></p>
         <p id="hs-medir-demo" class="pildora nivel-medio hidden">Modo demostración</p>
       </div>
       <svg class="cabeza" viewBox="0 0 200 110" aria-hidden="true">
@@ -479,6 +481,7 @@
         <input type="checkbox" id="telb-demo">
         Modo demostración (recorrido simulado, para probar sin conducir)
       </label>
+      <p id="telb-bloqueo" class="auto-bloqueo hidden" role="alert"></p>
       <p id="telb-error" class="error hidden"></p>
       <button type="button" id="btn-telb-activar" class="btn-primario">Activar sensores y calibrar</button>
       <button type="button" id="btn-telb-volver" class="btn-link">← Cambiar vehículo</button>
@@ -503,6 +506,7 @@
       <p id="telb-tiempo" class="telb-tiempo">00:00</p>
       <p class="telb-no-mires">👀 Mira la vía, no el celular</p>
       <p class="tel-minimo">Mínimo <span class="tel-min-minutos">10</span> minutos · deja la app abierta</p>
+      <p class="auto-pausa hidden"></p>
       <p id="telb-demo-aviso" class="pildora nivel-medio hidden">Modo demostración</p>
       <div id="telb-contadores" class="telb-contadores"></div>
       <button type="button" id="btn-telb-detener" class="btn-accion btn-rojo telb-detener mantener">
@@ -837,6 +841,7 @@
 <script src="mod-comun.js"></script>
 <script src="mod-teorica.js"></script>
 <script src="mod-psicotest.js"></script>
+<script src="mod-autoguardado.js"></script>
 <script src="mod-headsense.js"></script>
 <script src="mod-telemetria.js"></script>
 <script src="mod-tamizaje.js"></script>
