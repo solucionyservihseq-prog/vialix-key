@@ -232,6 +232,8 @@ const TELEMETRIA_CONFIG = {
       IMPACTO_G_SIN_GPS: 6,             // si no hay GPS, solo golpes muy fuertes
       CAIDA_INCLINACION_GRADOS: 60,     // el celular queda acostado respecto a la calibración
       CAIDA_MIN_MS: 2000,
+      CAIDA_GOLPE_G: 2.5,               // v1.14.1: además debe haber un golpe de este tamaño...
+      CAIDA_GOLPE_VENTANA_MS: 3000,     // ...en los 3 s antes de quedar acostado (o mientras se confirma)
       REUBICAR_GRADOS: 25,              // se reacomodó en el bolsillo en marcha...
       REUBICAR_MS: 5000,                // ...y quedó así 5 s → nueva referencia
       PCT_GPS_MIN: 50                   // con menos GPS que esto, el resultado se marca como incompleto

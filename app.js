@@ -426,6 +426,7 @@ async function irAPrueba() {
   $("#prueba-placa").textContent = state.placa || "--";
   if (ModTeorica.hayPendiente()) return ModTeorica.abrir();
   showView("view-prueba");
+  if (typeof Refuerzo !== "undefined") Refuerzo.pintarLista();   // v1.14.1: refuerzo sin esperar 3 intentos
   ModLegal.pintarPrueba();   // v1.10.0: autorización de datos sensibles antes de la prueba
   Tamizaje.pintarPrueba();
 

@@ -304,6 +304,7 @@ const ModLegal = (() => {
 
   function habilitarPrueba(ok) {
     ["#btn-ir-teorica", "#btn-ir-headsense", "#btn-ir-psicotest"].forEach((s) => { $(s).disabled = !ok; });
+    $all("#refuerzo-lista button").forEach((b) => { b.disabled = !ok; });   // v1.14.1
     $("#prueba-bloqueada").classList.toggle("hidden", ok);
   }
 

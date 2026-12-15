@@ -221,7 +221,8 @@ const Chasis = (() => {
      - Impactos: pico de fuerza G, solo si el vehículo venía andando
        (así caminar o sentarse no cuenta).
      - Caída: el celular queda acostado respecto a como se calibró
-       durante 2 s, después de un golpe o de una frenada hasta cero.
+       durante 2 s Y hubo un golpe en ese momento. Parar y ponerse de
+       pie también acuesta el celular, pero sin golpe (v1.14.1).
      Si el celular se reacomoda en el bolsillo en marcha, se toma la
      nueva posición como referencia.
      ============================================================ */
@@ -251,6 +252,7 @@ const Chasis = (() => {
     const gps = [];                        // { t, v (m/s), rumbo (°), lat, lng }
     let ultimoMovimiento = -Infinity;      // último instante con v > VEL_MOVIMIENTO_MS
     let ultimoImpacto = -Infinity;
+    let ultimoGolpe = -Infinity;           // v1.14.1: golpe menor que un impacto, para confirmar una caída
 
     const filtro = (previo, nuevo, dt, tau) => previo + (nuevo - previo) * Math.min(1, dt / tau);
 
@@ -409,13 +411,17 @@ const Chasis = (() => {
       // Impacto: con GPS, solo si venía andando; sin GPS, umbral más alto
       const umbralImpacto = e.gpsVisto ? (t - ultimoMovimiento < 5000 ? C.IMPACTO_G : Infinity) : C.IMPACTO_G_SIN_GPS;
       if (gPico > umbralImpacto) { ultimoImpacto = t; evento("impacto", t, gPico); }
+      if (gPico > C.CAIDA_GOLPE_G && t - ultimoMovimiento < 8000) ultimoGolpe = t;
 
       // Postura del celular respecto a la calibración
       const tilt = Math.acos(Math.max(-1, Math.min(1, punto(gv, u)))) * GRA;
       if (tilt >= C.CAIDA_INCLINACION_GRADOS) {
         if (!e.caida) e.caida = { desde: t, registrada: false };
-        const tras = t - ultimoImpacto < 8000 || (t - ultimoMovimiento < 8000 && (v == null || v < 2));
-        if (!e.caida.registrada && tras && t - e.caida.desde >= C.CAIDA_MIN_MS) {
+        const confirmada = t - e.caida.desde >= C.CAIDA_MIN_MS;
+        // v1.14.1: el golpe se revisa una sola vez, al confirmar los 2 s
+        if (confirmada && e.caida.golpe == null) e.caida.golpe = ultimoGolpe >= e.caida.desde - C.CAIDA_GOLPE_VENTANA_MS;
+        const tras = t - ultimoImpacto < 8000 || (e.caida.golpe && (v == null || v < 2));
+        if (!e.caida.registrada && tras && confirmada) {
           e.caida.registrada = true;
           evento("caida", e.caida.desde, tilt, { lado: "" });
         }

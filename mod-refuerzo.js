@@ -4,6 +4,7 @@
    Solo para quien queda FUERA de la referencia: después del tercer
    intento de una parte sin lograrla, esa parte se bloquea hasta que
    complete su refuerzo. Al terminarlo se habilitan otros 3 intentos.
+   v1.14.1: también se puede hacer antes, sin esperar los 3 intentos.
    - Evaluación de conocimiento: repaso de cada pregunta que falló,
      con un ejemplo aplicado, y ejercicio hasta responderlas bien.
    - Psicomotrices: por qué importa, ejercicios para la casa y dos
@@ -41,6 +42,37 @@ const Refuerzo = (() => {
 
   const bloqueado = (parte) => !!state.identificacion && estado(parte).bloqueado;
 
+  /* ---------- v1.14.1: refuerzo voluntario ---------- */
+
+  // Partes con algo por reforzar según el último intento guardado en este celular.
+  // La evaluación de conocimiento también cuenta si la aprobó con preguntas falladas.
+  function sugeridos(id = state.identificacion) {
+    if (!id) return [];
+    const todos = PruebasComun.todos(id);
+    return TAMIZAJE_CONFIG.PARTES.map((parte) => {
+      const ultimo = todos.filter((r) => r.prueba === parte).pop();
+      if (!ultimo) return null;
+      const fuera = !ultimo.resumen.dentro_referencia;
+      if (!fuera && !(parte === "teorica" && ultimo.resumen.preguntas_falladas)) return null;
+      const ref = ultimoRefuerzo(parte, todos);
+      return { parte, fuera, hecho: !!ref && ref.fecha > ultimo.fecha };
+    }).filter(Boolean);
+  }
+
+  // ¿Le quedó alguna parte fuera de la referencia? Entonces puede volver a entrar a la prueba
+  const puedeRepetir = (id) => sugeridos(id).some((s) => s.fuera);
+
+  function pintarLista() {
+    const lista = sugeridos();
+    $("#refuerzo-bloque").classList.toggle("hidden", !lista.length);
+    $("#refuerzo-lista").innerHTML = lista.map((s) => `
+      <button type="button" class="prueba-item" data-refuerzo="${s.parte}">
+        <span class="prueba-icono">💪</span>
+        <span class="prueba-texto"><strong>${esc(NOMBRE(s.parte))}</strong><span class="pildora ${s.hecho ? "ok" : "alerta"}">${s.hecho ? (s.fuera ? "✓ Refuerzo hecho · ya puedes repetir" : "✓ Refuerzo hecho") : "Refuerzo disponible"}</span></span>
+        <span class="prueba-flecha">›</span>
+      </button>`).join("");
+  }
+
   // Lista de refuerzos hechos (para el reporte PDF)
   function realizados(id = state.identificacion) {
     return PruebasComun.todos(id).filter((r) => r.prueba === "refuerzo");
@@ -62,6 +94,7 @@ const Refuerzo = (() => {
 
   function cabecera() {
     const e = estado(sesion.parte);
+    if (!e.bloqueado) return `<div class="ref-aviso">💪 Este refuerzo es corto y está hecho con <strong>tus</strong> resultados. Hazlo con calma, sentado y sin conducir: te ayuda a conducir más seguro.</div>`;   // v1.14.1
     return `<div class="ref-aviso">🔒 Presentaste esta parte ${e.intentos} veces sin quedar dentro de la referencia. Antes de un nuevo intento, haz este refuerzo: es corto y está hecho con <strong>tus</strong> resultados. Al terminar se habilitan otros ${CFG().INTENTOS_ANTES_DE_REFUERZO} intentos.</div>`;
   }
 
@@ -253,6 +286,8 @@ const Refuerzo = (() => {
   async function completar(detalle) {
     const parte = sesion.parte;
     const e = estado(parte);
+    const ultimo = PruebasComun.ultimos()[parte];
+    const repaso = !!ultimo && !!ultimo.resumen.dentro_referencia;   // v1.14.1: ya estaba dentro de la referencia
     const resumen = {
       parte,
       parte_nombre: NOMBRE(parte),
@@ -264,10 +299,11 @@ const Refuerzo = (() => {
     };
     const r = PruebasComun.crearResultado("refuerzo", sesion.inicio, resumen, []);
     cont().innerHTML = `<div class="centrado"><div class="resultado-icono">✅</div><h2>¡Refuerzo completado!</h2>
-      <p>Ya puedes presentar de nuevo <strong>${esc(NOMBRE(parte))}</strong>. Tienes ${CFG().INTENTOS_ANTES_DE_REFUERZO} intentos.</p>
+      <p>${repaso ? `Repasaste los temas de <strong>${esc(NOMBRE(parte))}</strong>. ¡Aplícalos en la vía!` : `Ya puedes presentar de nuevo <strong>${esc(NOMBRE(parte))}</strong>. Tienes ${CFG().INTENTOS_ANTES_DE_REFUERZO} intentos.`}</p>
       <p id="ref-envio" class="estado-envio">Guardando…</p>
-      <button type="button" id="btn-ref-ir" class="btn-primario">Presentar de nuevo</button></div>`;
+      <button type="button" id="btn-ref-ir" class="btn-primario">${repaso ? "Volver a la prueba" : "Presentar de nuevo"}</button></div>`;
     $("#btn-ref-ir").addEventListener("click", () => {
+      if (repaso) return irAPrueba();
       if (parte === "teorica") ModTeorica.abrir();
       else if (PSICO.includes(parte)) ModPsicotest.abrir();
       else ModTelemetria.abrir();
@@ -281,9 +317,13 @@ const Refuerzo = (() => {
 
   document.addEventListener("DOMContentLoaded", () => {
     $("#btn-ref-volver").addEventListener("click", irAPrueba);
+    $("#refuerzo-lista").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-refuerzo]");
+      if (b && !b.disabled) abrir(b.dataset.refuerzo);
+    });
   });
 
-  return { estado, bloqueado, abrir, realizados };
+  return { estado, bloqueado, abrir, realizados, puedeRepetir, pintarLista };
 })();
 
 /* ---------- Contenidos del refuerzo (editables) ---------- */

@@ -96,10 +96,13 @@ const Tamizaje = (() => {
     const t = textoEstado(e);
     caja.className = `tamizaje-estado ${t.clase}`;
     caja.textContent = t.texto;
-    const mostrarBoton = !e.vigente || !T().OCULTAR_BOTON_SI_VIGENTE;
+    // v1.14.1: al día, pero con partes fuera de la referencia: puede reforzar y repetir
+    const reforzar = e.vigente && typeof Refuerzo !== "undefined" && Refuerzo.puedeRepetir(id);
+    if (reforzar) caja.textContent = `${t.texto} Tienes partes por reforzar: haz el refuerzo y luego repítelas.`;
+    const mostrarBoton = !e.vigente || !T().OCULTAR_BOTON_SI_VIGENTE || reforzar;
     boton.classList.toggle("hidden", !mostrarBoton);
     $("#tamizaje-aviso-guia").classList.toggle("hidden", !mostrarBoton);   // aviso de la guía, siempre bajo el botón
-    $("#tamizaje-boton-texto").textContent = t.boton || "Prueba de Biotelemetría en Conducción";
+    $("#tamizaje-boton-texto").textContent = reforzar ? "Refuerzo y nuevo intento" : t.boton || "Prueba de Biotelemetría en Conducción";
   }
 
   // Línea de vigencia en la pantalla del tamizaje
