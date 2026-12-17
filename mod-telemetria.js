@@ -143,6 +143,12 @@ const ModTelemetria = (() => {
   async function calibrarB(demo) {
     showView("view-telb-calibrar");
     PruebasComun.enCurso(true);
+    // v1.15.2: la pantalla también se mantiene encendida al calibrar. Si se apagaba
+    // aquí (celular guardado antes de tiempo), la prueba no empezaba a medir.
+    b.calibrando = true;
+    pantallaEncendida();
+    // v1.15.2: se anota cuánto tarda la calibración y si sale de la app mientras tanto
+    b.cal = { inicio: Date.now(), pausas: 0, pausaMs: 0, ocultaDesde: document.visibilityState === "hidden" ? Date.now() : null };
     // v1.14.0: si la app se cierra al calibrar, también queda registrado el intento
     b.calib = null;
     Autoguardado.iniciar(crearSesion(demo), "calibrando");
@@ -177,6 +183,7 @@ const ModTelemetria = (() => {
           iniciarMedicionB(demo);
         } catch (err) {
           Chasis.detener();
+          finCalibracionSinMedir();
           Autoguardado.terminar(b.idCalibrando);
           PruebasComun.enCurso(false);
           prepararB(b.vehiculo);
@@ -187,6 +194,7 @@ const ModTelemetria = (() => {
     };
     const ok = await Chasis.iniciar({ modoDemo: demo, alLeer });
     if (!ok) {
+      finCalibracionSinMedir();
       Autoguardado.terminar(b.idCalibrando);
       PruebasComun.enCurso(false);
       prepararB(b.vehiculo);
@@ -195,8 +203,35 @@ const ModTelemetria = (() => {
     }
   }
 
+  // v1.15.2: nota para la hoja si la calibración tardó (celular en movimiento) o salió de la app
+  const CAL_LENTA_MS = 20000;
+  function textoTiempo(ms) {
+    return ms < 60000 ? `${Math.max(1, Math.round(ms / 1000))} s` : `${String(Math.round(ms / 6000) / 10).replace(".", ",")} min`;
+  }
+  function notaCalibracion() {
+    const c = b.cal;
+    b.cal = null;
+    if (!c) return "";
+    const ahora = Date.now();
+    if (c.ocultaDesde != null) c.pausaMs += ahora - c.ocultaDesde;
+    const total = ahora - c.inicio;
+    if (total < CAL_LENTA_MS && !c.pausas) return "";
+    let nota = `Calibró en ${textoTiempo(total)}`;
+    if (c.pausas) nota += ` · salió de la app ${c.pausas} ${c.pausas === 1 ? "vez" : "veces"}, ${textoTiempo(c.pausaMs)}`;
+    return nota;
+  }
+
+  // v1.15.2: si la calibración termina sin pasar a medir, se suelta la pantalla
+  function finCalibracionSinMedir() {
+    b.calibrando = false;
+    b.cal = null;
+    if (b.wakeLock) b.wakeLock.release().catch(() => {});
+    b.wakeLock = null;
+  }
+
   function cancelarCalibracion() {
     Chasis.detener();
+    finCalibracionSinMedir();
     Autoguardado.terminar(b.idCalibrando);
     b.procesador = null;
     PruebasComun.enCurso(false);
@@ -206,6 +241,7 @@ const ModTelemetria = (() => {
   /* ---------- Medición ---------- */
 
   async function pantallaEncendida() {
+    if (b.wakeLock && !b.wakeLock.released) return;   // v1.15.2: ya está pedida
     try { if ("wakeLock" in navigator) b.wakeLock = await navigator.wakeLock.request("screen"); } catch (e) { /* sin bloqueo */ }
   }
 
@@ -234,7 +270,12 @@ const ModTelemetria = (() => {
   }
 
   function iniciarMedicionB(demo) {
+    b.calibrando = false;
+    // v1.15.2: vibra al empezar a medir, para saber que ya se puede guardar el celular
+    try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) { /* sin vibración */ }
     b.sesion = crearSesion(demo);
+    const notaCal = notaCalibracion();
+    if (notaCal) b.sesion.etiqueta = `[${notaCal}] ${b.sesion.etiqueta}`;
     b.t0 = performance.now();
     const bolsillo = b.calib.montaje === "bolsillo";
     b.procesador = bolsillo
@@ -407,7 +448,16 @@ const ModTelemetria = (() => {
     $("#btn-telb-borrar").addEventListener("click", borrar);
     $("#btn-telb-fin").addEventListener("click", irAPrueba);
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && b.sesion) pantallaEncendida();
+      // v1.15.2: salidas de la app durante la calibración
+      if (b.calibrando && b.cal) {
+        if (document.visibilityState === "hidden") {
+          if (b.cal.ocultaDesde == null) { b.cal.ocultaDesde = Date.now(); b.cal.pausas++; }
+        } else if (b.cal.ocultaDesde != null) {
+          b.cal.pausaMs += Date.now() - b.cal.ocultaDesde;
+          b.cal.ocultaDesde = null;
+        }
+      }
+      if (document.visibilityState === "visible" && (b.sesion || b.calibrando)) pantallaEncendida();
     });
   });
 

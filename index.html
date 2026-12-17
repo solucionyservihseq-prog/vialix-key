@@ -561,7 +561,8 @@
       <p class="valor" id="home-identificacion">--</p>
       <p class="etiqueta">Placa</p>
       <p class="valor" id="home-placa">--</p>
-      <button type="button" id="btn-cambiar-conductor" class="btn-link">Cambiar mis datos</button>
+      <!-- v1.15.2: botón visible para volver a la bienvenida (antes "Cambiar mis datos", que borraba los datos) -->
+      <button type="button" id="btn-volver-bienvenida" class="btn-secundario btn-volver-bienvenida">← Volver al inicio</button>
       <p class="legal-enlaces"><a href="#" data-legal="terminos">Términos y condiciones</a> · <a href="#" data-legal="politica">Política de datos personales</a></p>
     </div>
 
@@ -580,7 +581,8 @@
       <span>Micro-formación en seguridad vial</span>
     </button>
 
-    <button type="button" id="btn-recorrido" class="btn-accion btn-morado">
+    <!-- v1.15.2: naranja, para no confundirlo con el botón morado de la Prueba preventiva -->
+    <button type="button" id="btn-recorrido" class="btn-accion btn-naranja">
       <span class="btn-accion-icono">🛣️</span>
       <span>Registro de recorrido</span>
     </button>

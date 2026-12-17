@@ -781,7 +781,8 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#btn-formulario-ocasional").href = VIALIX_CONFIG.URL_FORMULARIO_OCASIONAL;
   $("#btn-actualizar-datos").href = VIALIX_CONFIG.URL_ACTUALIZACION_DATOS;
 
-  $("#btn-cambiar-conductor").addEventListener("click", cambiarConductor);
+  // v1.15.2: "Volver al inicio" regresa a la bienvenida sin borrar los datos
+  $("#btn-volver-bienvenida").addEventListener("click", volverABienvenida);
 
   $("#btn-iniciar-chequeo").addEventListener("click", iniciarEnfoqueMental);
   $("#btn-saltar-enfoque").addEventListener("click", saltarEnfoqueMental);

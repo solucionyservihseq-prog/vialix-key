@@ -468,6 +468,8 @@ p { line-height: 1.45; color: #555; }
 
 /* Riesgo en ruta */
 .btn-naranja { background: var(--naranja); }
+/* v1.15.2: volver a la bienvenida desde el inicio del conductor permanente */
+.home-card .btn-volver-bienvenida { margin-top: 12px; border: 2px solid var(--verde); background: #fff; color: var(--verde); }
 .nivel-riesgo-opciones { display: flex; gap: 10px; margin-bottom: 16px; }
 .btn-nivel-riesgo {
   flex: 1;
