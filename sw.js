@@ -1,7 +1,7 @@
 // Prefijo propio: solo se borran cachés de VIALIX KEY, nunca los de otras
 // apps publicadas en el mismo dominio github.io (p. ej. VIALIX HEADSENSE).
 const CACHE_PREFIJO = "vialix-key-v";
-const CACHE_NAME = CACHE_PREFIJO + "37";
+const CACHE_NAME = CACHE_PREFIJO + "38";
 const ASSETS = [
   "./",
   "./index.html",
@@ -62,6 +62,12 @@ self.addEventListener("fetch", (event) => {
 
   // Nunca cachear las llamadas al backend (Apps Script): siempre red o falla explícita
   if (req.method !== "GET" || req.url.includes("script.google.com")) {
+    return;
+  }
+
+  // v1.15.0: los videos de la guía van directo a la red. El celular los pide por
+  // partes y no deben ocupar el espacio de la app.
+  if (req.headers.has("range") || req.url.split("?")[0].endsWith(".mp4")) {
     return;
   }
 

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía VIDAS, Conductor Guardián de Vidas</title>
+<meta name="claude:search" content="Página de inicio de la guía interactiva de conducción segura Conductor Guardián de Vidas, método VIDAS, para celular. Menú con los cinco capítulos (verifica, identifica el piso, deja espacio, anticípate, suaviza), un anexo para otros vehículos y los formatos de inspección preoperacional. Morado y celeste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Idea: portada tipo carnet con cinco letras que abren cada capítulo. */
+:root{
+  --bg:#ffffff; --surface:#f6f2fa; --line:#e2d8ec; --text:#1d1a26; --muted:#5b5667;
+  --accent:#622482; --accent-fill:#622482; --on-accent:#ffffff; --sky:#41c0f0; --navy:#043381;
+  --font-display:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-body:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14101b; --surface:#1e1829; --line:#352b47; --text:#f1eef6; --muted:#bbb2c9;
+    --accent:#cf9ae9; --accent-fill:#7a35a0; --on-accent:#ffffff; --sky:#5ccbf5; --navy:#8fb4ff;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14101b; --surface:#1e1829; --line:#352b47; --text:#f1eef6; --muted:#bbb2c9;
+  --accent:#cf9ae9; --accent-fill:#7a35a0; --on-accent:#ffffff; --sky:#5ccbf5; --navy:#8fb4ff;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--font-display);line-height:1.2;text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 48px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.hero{margin-top:16px;border-radius:22px;padding:24px 20px;color:#fff;background:linear-gradient(135deg,#2a0f3a,#622482 60%,#043381);display:flex;flex-direction:column;gap:10px}
+.hero .kicker{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#bfe9fa}
+.hero h1{font-size:30px;font-weight:700}
+.hero p{font-size:14.5px;opacity:.92}
+.hero .motto{font-size:13px;font-weight:600;color:#bfe9fa}
+.vid{display:flex;gap:8px;margin-top:6px}
+.vid span{flex:1;aspect-ratio:1;max-width:56px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.6)}
+.sec{margin-top:30px;display:flex;flex-direction:column;gap:12px}
+.sec h2{font-size:20px;font-weight:600}
+.sub{font-size:13px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.item{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:72px}
+.item:hover{border-color:var(--accent)}
+.item .l{flex:none;width:48px;height:48px;border-radius:50%;background:var(--accent-fill);color:var(--on-accent);display:grid;place-items:center;font-weight:700;font-size:20px}
+.item.alt .l{background:var(--navy);color:#fff}
+.item b{display:block;font-size:16px;font-weight:600}
+.item span.d{display:block;font-size:13px;color:var(--muted)}
+.item .go{margin-left:auto;color:var(--accent);font-size:20px}
+.forms{display:grid;grid-template-columns:1fr;gap:8px}
+.forms a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--text);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;min-height:48px}
+.forms a:hover{border-color:var(--accent)}
+.forms a i{font-style:normal;color:var(--accent);font-weight:600;font-size:13px}
+.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.how li::marker{color:var(--sky)}
+.foot{margin-top:28px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="../index.html" style="display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none">← Volver a la app</a>
+
+<header class="hero">
+  <span class="kicker">Eficacia · Extras</span>
+  <h1>Conductor Guardián de Vidas</h1>
+  <p>Una guía para cuidarte tú y cuidar a los demás cuando te desplazas por el trabajo. Está pensada sobre todo para quienes van en moto, y sirve para cualquier vehículo.</p>
+  <span class="motto">Alerta y consciente. CuidArte es un arte.</span>
+  <div class="vid" aria-label="Método VIDAS"><span>V</span><span>I</span><span>D</span><span>A</span><span>S</span></div>
+</header>
+
+<section class="sec" aria-labelledby="h-cap">
+  <h2 id="h-cap">Los cinco capítulos</h2>
+  <p class="sub">Cada uno dura unos 8 minutos, con evaluación al final. Puedes seguir el orden o empezar por el que más necesites.</p>
+  <ul class="list">
+    <li><a class="item" href="v.html"><span class="l">V</span><span><b>Verifica antes de salir</b><span class="d">Moto, papeles, equipo, parrillero y tú. Incluye los formatos.</span></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="i.html"><span class="l">I</span><span><b>Identifica el piso</b><span class="d">Arena, aceite, lluvia y huecos.</span></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="d.html"><span class="l">D</span><span><b>Deja espacio con el de adelante</b><span class="d">Regla de los tres segundos y calculadora.</span></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="a.html"><span class="l">A</span><span><b>Anticípate en cruces y giros</b><span class="d">Reduce, mira y hazte ver.</span></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="s.html"><span class="l">S</span><span><b>Suaviza el frenado</b><span class="d">Los dos frenos, de forma progresiva.</span></span><span class="go" aria-hidden="true">›</span></a></li>
+  </ul>
+</section>
+
+<section class="sec" aria-labelledby="h-anx">
+  <h2 id="h-anx">Anexo</h2>
+  <ul class="list">
+    <li><a class="item alt" href="otros.html"><span class="l">+</span><span><b>Otros vehículos</b><span class="d">Carro, vehículo pesado, bicicleta y patineta.</span></span><span class="go" aria-hidden="true">›</span></a></li>
+  </ul>
+</section>
+
+<section class="sec" aria-labelledby="h-for">
+  <h2 id="h-for">Formatos que usas cada día</h2>
+  <p class="sub">Inspección preoperacional: haz la de tu vehículo antes de cada desplazamiento.</p>
+  <div class="forms">
+    <a href="https://forms.office.com/r/bX7FB1MBLV" target="_blank" rel="noopener">Preoperacional motocicleta <i>Abrir</i></a>
+    <a href="https://forms.office.com/r/hdbmkQfkh9" target="_blank" rel="noopener">Preoperacional vehículos <i>Abrir</i></a>
+    <a href="https://forms.cloud.microsoft/r/YEN6JbFYhm" target="_blank" rel="noopener">Preoperacional vehículo pesado <i>Abrir</i></a>
+    <a href="https://forms.office.com/r/BwuVTi0VW8" target="_blank" rel="noopener">Preoperacional no automotores o VELMPU <i>Abrir</i></a>
+  </div>
+  <p class="sub" style="margin-top:6px">Si tu recorrido es ocasional, también necesitas la autorización de tu jefe antes de salir.</p>
+  <div class="forms">
+    <a href="https://forms.cloud.microsoft/r/tfXVmkXqfx" target="_blank" rel="noopener">Autorización de desplazamiento ocasional <i>Abrir</i></a>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-met">
+  <h2 id="h-met">El método VIDAS en una mirada</h2>
+  <ol class="how">
+    <li><b>V</b>erifica tu moto, tus papeles, tu equipo, a tu parrillero y cómo estás tú.</li>
+    <li><b>I</b>dentifica el piso antes de pasar por él.</li>
+    <li><b>D</b>eja espacio con el vehículo de adelante.</li>
+    <li><b>A</b>nticípate en cruces y giros.</li>
+    <li><b>S</b>uaviza el frenado.</li>
+  </ol>
+</section>
+
+
+</div>
+</body>
+</html>

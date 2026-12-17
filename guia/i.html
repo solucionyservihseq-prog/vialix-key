@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identifica el piso, método VIDAS</title>
+<meta name="claude:search" content="Capítulo interactivo para celular de una guía de conducción segura en moto. Explica cómo leer el piso (arena, aceite, lluvia, huecos), tiene una guía de qué hacer según el tipo de piso y una evaluación de cinco escenarios con puntaje. Estilo de guía de capacitación, morado y celeste, con espacio para un video.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.vid{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:16px;background:#000}
+/* Idea: guía de bolsillo en una sola columna, morado Eficacia con acentos celestes. */
+:root{
+  --bg:#ffffff; --surface:#f6f2fa; --line:#e2d8ec; --text:#1d1a26; --muted:#5b5667;
+  --accent:#622482; --accent-fill:#622482; --on-accent:#ffffff; --sky:#41c0f0; --navy:#043381;
+  --ok:#1b7a4b; --ok-bg:#e6f4ec; --bad:#b3261e; --bad-bg:#fbe9e7;
+  --font-display:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-body:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14101b; --surface:#1e1829; --line:#352b47; --text:#f1eef6; --muted:#bbb2c9;
+    --accent:#cf9ae9; --accent-fill:#7a35a0; --on-accent:#ffffff; --sky:#5ccbf5; --navy:#8fb4ff;
+    --ok:#6fd49c; --ok-bg:#16301f; --bad:#ff9a92; --bad-bg:#3a1b19;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14101b; --surface:#1e1829; --line:#352b47; --text:#f1eef6; --muted:#bbb2c9;
+  --accent:#cf9ae9; --accent-fill:#7a35a0; --on-accent:#ffffff; --sky:#5ccbf5; --navy:#8fb4ff;
+  --ok:#6fd49c; --ok-bg:#16301f; --bad:#ff9a92; --bad-bg:#3a1b19;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--font-display);line-height:1.2;text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 48px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html" style="display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none">← Volver a la guía</a>
+
+
+<style>
+.top{padding:20px 0 4px;display:flex;flex-direction:column;gap:2px}
+.top .kicker{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.top .motto{font-size:12px;color:var(--muted)}
+.letters{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 8px;padding:0;list-style:none}
+.letters li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:10.5px;color:var(--muted);min-width:0}
+.letters .dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;border:2px dashed var(--line);color:var(--muted)}
+.letters .on .dot{background:var(--accent-fill);border:2px solid var(--accent-fill);color:var(--on-accent)}
+.letters .on{color:var(--text);font-weight:600}
+h1.title{font-size:30px;font-weight:700;color:var(--accent);margin:18px 0 8px}
+.lead{color:var(--muted)}
+</style>
+<header class="top">
+  <span class="kicker">Conductor Guardián de Vidas · Método VIDAS</span>
+  <span class="motto">Alerta y consciente. CuidArte es un arte.</span>
+</header>
+<ol class="letters" aria-label="Letras del método VIDAS">
+  <li><span class="dot">V</span>Verifica</li>
+  <li class="on" aria-current="step"><span class="dot">I</span>Identifica</li>
+  <li><span class="dot">D</span>Deja espacio</li>
+  <li><span class="dot">A</span>Anticípate</li>
+  <li><span class="dot">S</span>Suaviza</li>
+</ol>
+<h1 class="title">Identifica el piso</h1>
+<p class="lead">El piso decide si la moto se agarra o se desliza. Aprende a verlo antes de llegar a él y a saber qué hacer en cada caso. Este capítulo toma unos 8 minutos.</p>
+
+<style>
+.sec{margin-top:32px;display:flex;flex-direction:column;gap:14px}
+.sec h2{font-size:20px;font-weight:600}
+.sec .sub{font-size:13px;color:var(--muted)}
+</style>
+<style>
+.steps{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--accent-fill);color:var(--on-accent);display:grid;place-items:center;font-weight:700;font-size:17px}
+.steps h3{font-size:15.5px;font-weight:600;margin-bottom:2px}
+.steps p{font-size:14px;color:var(--muted)}
+.types{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.types li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.types b{font-size:14px;color:var(--accent)}
+.types span{font-size:13.5px;color:var(--muted)}
+.signs{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.signs li{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;display:flex;align-items:center;gap:8px}
+.signs li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sky);flex:none}
+</style>
+<section class="sec" aria-labelledby="h-regla">
+  <h2 id="h-regla">La regla en tres pasos</h2>
+  <ol class="steps">
+    <li><div><h3>Mira lejos</h3><p>El piso malo se ve antes de llegar. Si miras solo la llanta de adelante, lo vas a descubrir cuando ya no hay opción.</p></div></li>
+    <li><div><h3>Sospecha en los lugares de siempre</h3><p>Esquinas con arena, tramos con huecos o remiendos, paraderos y semáforos con aceite, y los primeros minutos de una lluvia.</p></div></li>
+    <li><div><h3>Reduce antes y pasa recto</h3><p>Baja la velocidad antes del giro o de la zona mala, endereza la moto y frena suave con los dos frenos. Encima de arena, aceite o piso mojado no frenes fuerte ni gires de golpe.</p></div></li>
+  </ol>
+  <h3 style="font-size:15px;font-weight:600;margin-top:6px">Señales de piso peligroso</h3>
+  <ul class="signs">
+    <li>Brillo o charcos</li>
+    <li>Polvo, arena o gravilla</li>
+    <li>Mancha oscura o con colores</li>
+    <li>Huecos y remiendos</li>
+    <li>Tapas y rayas pintadas mojadas</li>
+    <li>Primeros minutos de lluvia</li>
+  </ul>
+  <h3 style="font-size:15px;font-weight:600;margin-top:6px">Qué hacer según el piso</h3>
+  <ul class="types">
+    <li><b>Arena o gravilla</b><span>Reduce antes. Pasa recto, sin girar ni frenar encima. Mantén la vista arriba, en la salida.</span></li>
+    <li><b>Aceite o combustible</b><span>Esquívalo desde lejos por otra línea del carril. Si no se puede, pasa recto, sin acelerar ni frenar.</span></li>
+    <li><b>Piso mojado</b><span>Baja la velocidad, aumenta el espacio y frena progresivo con los dos frenos. Los primeros minutos de lluvia son los más resbalosos.</span></li>
+    <li><b>Huecos y remiendos</b><span>Mira lejos para elegir la línea con calma. Pásalos rectos y más lento, o esquívalos suave, nunca de golpe.</span></li>
+    <li><b>Tapas y rayas pintadas</b><span>Cruza recto, sin frenar ni inclinar la moto encima, sobre todo si están mojadas.</span></li>
+  </ul>
+  <p class="sub">Con piso malo, deja más espacio con el de adelante (letra D).</p>
+</section>
+
+<style>
+.video{aspect-ratio:16/9;border-radius:16px;background:linear-gradient(135deg,#2a0f3a,#622482 55%,#043381);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:20px;text-align:center}
+.video .play{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.7);display:grid;place-items:center}
+.video .play::after{content:"";margin-left:4px;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.video b{font-size:14px;font-weight:600}
+.video span{font-size:12px;opacity:.85}
+.scene{font-size:13px;color:var(--muted);background:var(--surface);border-radius:12px;padding:12px 14px}
+.scene b{color:var(--text)}
+</style>
+<section class="sec" aria-labelledby="h-video">
+  <h2 id="h-video">Video del capítulo</h2>
+  <video class="vid" controls playsinline preload="metadata" src="videos/video-I.mp4" aria-label="Video del capítulo"></video>
+</section>
+
+<style>
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s}
+.qmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.q{font-size:16.5px;font-weight:600;line-height:1.35}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{font:inherit;text-align:left;background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;min-height:48px}
+.opt .l{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .l{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{border-radius:12px;padding:12px 14px;font-size:14px}
+.fb.good{background:var(--ok-bg);color:var(--text);border-left:4px solid var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--text);border-left:4px solid var(--bad)}
+.fb b{display:block;margin-bottom:2px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:999px;background:var(--accent-fill);color:var(--on-accent);padding:12px 22px;cursor:pointer;align-self:flex-start;min-height:46px}
+.btn.alt{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.result{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.score{font-size:44px;font-weight:700;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+.score small{font-size:18px;color:var(--muted);font-weight:500}
+.level{font-size:17px;font-weight:600}
+[hidden]{display:none!important}
+</style>
+<section class="sec" aria-labelledby="h-eval">
+  <h2 id="h-eval">Ponte a prueba</h2>
+  <p class="sub">Cinco situaciones del día a día. Elige lo que harías y mira por qué.</p>
+  <div class="quiz" id="quiz">
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <div class="qmeta"><span id="qn"></span><span id="qs"></span></div>
+    <div id="play">
+      <p class="q" id="qtext" style="margin-bottom:14px"></p>
+      <div class="opts" id="opts"></div>
+      <div id="fb" aria-live="polite" style="margin-top:14px"></div>
+      <button class="btn" id="next" hidden style="margin-top:14px">Siguiente</button>
+    </div>
+    <div class="result" id="result" hidden>
+      <div class="score" id="score"></div>
+      <div class="level" id="level"></div>
+      <p id="msg" style="color:var(--muted);font-size:14px"></p>
+      <button class="btn alt" id="again">Repetir la evaluación</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.take{background:linear-gradient(135deg,#43175a,#622482 60%,#043381);color:#fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.take h2{font-size:18px;font-weight:600;color:#fff}
+.take ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.take li::marker{color:var(--sky)}
+.foot{margin-top:28px;font-size:12px;color:var(--muted)}
+</style>
+<section class="sec" aria-labelledby="h-llevar">
+  <div class="take">
+    <h2 id="h-llevar">Llévalo en la cabeza</h2>
+    <ul>
+      <li>Mira lejos: el piso malo se ve antes.</li>
+      <li>Sospecha en esquinas con arena, aceite, tapas y primera lluvia.</li>
+      <li>Reduce antes, pasa recto y frena suave con los dos frenos.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var Q=[
+    {q:"Vas a 30 km/h y ves adelante una esquina con arena junto a un bache. ¿Qué haces?",
+     o:["Giras y frenas fuerte para tomar la curva más lento.","Reduces antes de la esquina, enderezas y pasas suave, sin frenar encima.","Apoyas el pie en el piso para sentirte más estable."],
+     a:1,
+     e:"Lo que protege es reducir antes. Frenar o girar fuerte sobre arena quita el agarre. Apoyar el pie para estabilizarte tampoco ayuda y puede lesionarte la rodilla."},
+    {q:"Después de varios días secos empieza a llover. ¿Cuándo está más resbaloso el piso?",
+     o:["Al comienzo, cuando el agua se mezcla con polvo y aceite.","Cuando ya lleva una hora lloviendo.","Siempre igual, llueva o no."],
+     a:0,
+     e:"Los primeros minutos son los peores: el agua levanta el polvo y el aceite acumulado y forma una capa resbalosa. Después la lluvia lava el piso y mejora un poco."},
+    {q:"En un paradero ves una mancha oscura con brillos de colores. ¿Qué es lo más probable y qué haces?",
+     o:["Es agua. Sigues igual.","Es aceite o combustible. Lo evitas por otra línea del carril, sin frenar ni girar encima.","Es sombra. Aceleras para pasar rápido."],
+     a:1,
+     e:"Las manchas oscuras o con colores suelen ser aceite o combustible, muy resbalosos. Se esquivan con tiempo, desde lejos, no con un movimiento brusco."},
+    {q:"Está cayendo llovizna y un perro se atraviesa. ¿Qué te ayuda más?",
+     o:["Frenar a fondo solo con el freno delantero.","Haber bajado la velocidad desde que empezó la llovizna y frenar progresivo con los dos frenos.","Acelerar para pasar antes que el perro."],
+     a:1,
+     e:"Lo que salva está antes del perro: con piso mojado la moto necesita más distancia para frenar. Ir más lento y frenar de forma progresiva evita el derrape."},
+    {q:"Ves un hueco en la vía cuando ya estás cerca. ¿Qué es mejor?",
+     o:["Esquivarlo con un giro brusco.","Frenar a fondo justo encima del hueco.","Haberlo visto desde lejos para tomar una línea suave, o pasarlo recto y más lento."],
+     a:2,
+     e:"Un giro brusco o un frenazo encima del hueco son las dos formas de perder el control. Mirar lejos te da tiempo para elegir la línea con calma."}
+  ];
+  var i=0,score=0,locked=false;
+  var $=function(id){return document.getElementById(id)};
+  var L=["A","B","C"];
+  function show(){
+    locked=false;
+    var q=Q[i];
+    $("qn").textContent="Pregunta "+(i+1)+" de "+Q.length;
+    $("qs").textContent=score+" "+(score===1?"acierto":"aciertos");
+    $("bar").style.width=(i/Q.length*100)+"%";
+    $("qtext").textContent=q.q;
+    $("fb").innerHTML="";
+    $("next").hidden=true;
+    var box=$("opts");box.innerHTML="";
+    q.o.forEach(function(t,k){
+      var b=document.createElement("button");
+      b.type="button";b.className="opt";b.id="opt"+k;
+      b.innerHTML='<span class="l">'+L[k]+'</span><span></span>';
+      b.lastChild.textContent=t;
+      b.addEventListener("click",function(){pick(k)});
+      box.appendChild(b);
+    });
+  }
+  function pick(k){
+    if(locked)return;locked=true;
+    var q=Q[i],ok=k===q.a;
+    if(ok)score++;
+    var btns=$("opts").children;
+    for(var n=0;n<btns.length;n++){btns[n].disabled=true;if(n===q.a)btns[n].classList.add("right");}
+    if(!ok)btns[k].classList.add("wrong");
+    $("fb").innerHTML='<div class="fb '+(ok?"good":"bad")+'"><b>'+(ok?"Bien visto.":"Casi.")+'</b><span id="fbt"></span></div>';
+    $("fbt").textContent=q.e;
+    $("qs").textContent=score+" "+(score===1?"acierto":"aciertos");
+    $("next").textContent=i===Q.length-1?"Ver mi resultado":"Siguiente";
+    $("next").hidden=false;
+    $("next").focus();
+  }
+  function end(){
+    $("play").hidden=true;$("result").hidden=false;
+    $("bar").style.width="100%";
+    $("qn").textContent="Evaluación terminada";
+    $("score").innerHTML=score+' <small>de '+Q.length+'</small>';
+    var lv,m;
+    if(score===Q.length){lv="Guardián del piso";m="Ya lees el piso antes de llegar a él. Sigue con la letra D: dejar espacio.";}
+    else if(score>=3){lv="Vas bien";m="Te falta afinar un par de situaciones. Repasa la regla y vuelve a intentarlo.";}
+    else{lv="A repasar";m="Lee de nuevo la regla en tres pasos y la guía por tipo de piso, y repite la evaluación.";}
+    $("level").textContent=lv;$("msg").textContent=m;
+  }
+  $("next").addEventListener("click",function(){
+    if(i===Q.length-1){end();}else{i++;show();}
+  });
+  $("again").addEventListener("click",function(){
+    i=0;score=0;$("result").hidden=true;$("play").hidden=false;show();
+  });
+  show();
+})();
+</script>
+</body>
+</html>

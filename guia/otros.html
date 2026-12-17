@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otros vehículos, método VIDAS</title>
+<meta name="claude:search" content="Anexo interactivo para celular de una guía de conducción segura. Muestra cómo aplicar las cinco técnicas del método VIDAS en carro o camioneta, vehículo pesado, bicicleta y patineta, con un selector de vehículo, un espacio para video y una evaluación de cinco preguntas con puntaje. Morado y celeste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.vid{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:16px;background:#000}
+/* Idea: guía de bolsillo en una sola columna, morado Eficacia con acentos celestes. */
+:root{
+  --bg:#ffffff; --surface:#f6f2fa; --line:#e2d8ec; --text:#1d1a26; --muted:#5b5667;
+  --accent:#622482; --accent-fill:#622482; --on-accent:#ffffff; --sky:#41c0f0; --navy:#043381;
+  --ok:#1b7a4b; --ok-bg:#e6f4ec; --bad:#b3261e; --bad-bg:#fbe9e7;
+  --font-display:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-body:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14101b; --surface:#1e1829; --line:#352b47; --text:#f1eef6; --muted:#bbb2c9;
+    --accent:#cf9ae9; --accent-fill:#7a35a0; --on-accent:#ffffff; --sky:#5ccbf5; --navy:#8fb4ff;
+    --ok:#6fd49c; --ok-bg:#16301f; --bad:#ff9a92; --bad-bg:#3a1b19;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14101b; --surface:#1e1829; --line:#352b47; --text:#f1eef6; --muted:#bbb2c9;
+  --accent:#cf9ae9; --accent-fill:#7a35a0; --on-accent:#ffffff; --sky:#5ccbf5; --navy:#8fb4ff;
+  --ok:#6fd49c; --ok-bg:#16301f; --bad:#ff9a92; --bad-bg:#3a1b19;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--font-display);line-height:1.2;text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 48px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html" style="display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none">← Volver a la guía</a>
+
+
+<style>
+.top{padding:20px 0 4px;display:flex;flex-direction:column;gap:2px}
+.top .kicker{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.top .motto{font-size:12px;color:var(--muted)}
+.letters{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 8px;padding:0;list-style:none}
+.letters li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:10.5px;color:var(--muted);min-width:0}
+.letters .dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;border:2px dashed var(--line);color:var(--muted)}
+.letters .on .dot{background:var(--accent-fill);border:2px solid var(--accent-fill);color:var(--on-accent)}
+.letters .on{color:var(--text);font-weight:600}
+h1.title{font-size:30px;font-weight:700;color:var(--accent);margin:18px 0 8px}
+.lead{color:var(--muted)}
+.sec{margin-top:32px;display:flex;flex-direction:column;gap:14px}
+.sec h2{font-size:20px;font-weight:600}
+.sec .sub{font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+<header class="top">
+  <span class="kicker">Conductor Guardián de Vidas · Método VIDAS</span>
+  <span class="motto">Alerta y consciente. CuidArte es un arte.</span>
+</header>
+<ol class="letters" aria-label="Letras del método VIDAS">
+  <li class="on"><span class="dot">V</span>Verifica</li>
+  <li class="on"><span class="dot">I</span>Identifica</li>
+  <li class="on"><span class="dot">D</span>Deja espacio</li>
+  <li class="on"><span class="dot">A</span>Anticípate</li>
+  <li class="on"><span class="dot">S</span>Suaviza</li>
+</ol>
+<h1 class="title">Otros vehículos</h1>
+<p class="lead">El método VIDAS sirve para cualquier medio de transporte. La guía profundiza en moto porque es el vehículo más expuesto, pero aquí ves cómo se aplica en los demás. Este anexo toma unos 8 minutos.</p>
+
+<style>
+.steps{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 14px 58px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--accent-fill);color:var(--on-accent);display:grid;place-items:center;font-weight:700}
+.steps b{display:block;font-size:16px;margin-bottom:2px}
+.steps span{font-size:14px;color:var(--muted)}
+.ruleBox{background:linear-gradient(135deg,#43175a,#622482 60%,#043381);color:#fff;border-radius:16px;padding:16px;font-size:14.5px}
+.ruleBox b{display:block;font-size:17px;margin-bottom:4px}
+.cards{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.cards li{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.cards h3{font-size:16px;font-weight:600}
+.cards p{font-size:14px;color:var(--muted)}
+.cards .rule{font-size:13.5px;border-top:1px solid var(--line);padding-top:8px;color:var(--text)}
+.cards .rule b{color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h3{font-size:16px;font-weight:600;color:var(--accent)}
+.panel ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.panel ul li::marker{color:var(--sky)}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--sky);transition:width .25s}
+.mrow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+</style>
+<style>
+.vl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.vl li{display:flex;gap:10px;font-size:14px;color:var(--muted)}
+.vl .k{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-fill);color:var(--on-accent);display:grid;place-items:center;font-weight:700;font-size:13px}
+.vl b{color:var(--text)}
+</style>
+<section class="sec" aria-labelledby="h-vid">
+  <h2 id="h-vid">VIDAS en tu vehículo</h2>
+  <p class="sub">Las cinco técnicas sirven para cualquier medio. Elige el tuyo y mira cómo se aplican.</p>
+  <div class="panel">
+    <div class="chips" role="group" aria-label="Tipo de vehículo" id="sit">
+      <button type="button" class="chip" aria-pressed="true" data-k="0">Carro o camioneta</button>
+      <button type="button" class="chip" aria-pressed="false" data-k="1">Vehículo pesado</button>
+      <button type="button" class="chip" aria-pressed="false" data-k="2">Bicicleta o patineta</button>
+    </div>
+    <div aria-live="polite"><h3 id="st"></h3><ul class="vl" id="sl"></ul></div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-com">
+  <h2 id="h-com">Lo que aplica para todos</h2>
+  <ul class="cards">
+    <li><h3>Antes de salir</h3><p>Haz el preoperacional en el formato de tu vehículo. Si el recorrido es ocasional, repórtalo y espera la aprobación de tu jefe.</p></li>
+    <li><h3>Mientras conduces</h3><p>Sin alcohol, sin celular y sin exceso de velocidad. Da prelación a los peatones.</p></li>
+    <li><h3>Si algo pasa</h3><p>Reporta los accidentes y los casi accidentes. Ayudan a que nadie más pase por lo mismo.</p></li>
+  </ul>
+</section>
+
+
+<style>
+.video{aspect-ratio:16/9;border-radius:16px;background:linear-gradient(135deg,#2a0f3a,#622482 55%,#043381);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:20px;text-align:center}
+.video .play{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.7);display:grid;place-items:center}
+.video .play::after{content:"";margin-left:4px;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.video b{font-size:14px;font-weight:600}
+.video span{font-size:12px;opacity:.85}
+.scene{font-size:13px;color:var(--muted);background:var(--surface);border-radius:12px;padding:12px 14px}
+.scene b{color:var(--text)}
+</style>
+<section class="sec" aria-labelledby="h-video">
+  <h2 id="h-video">Video del capítulo</h2>
+  <video class="vid" controls playsinline preload="metadata" src="videos/video-O.mp4" aria-label="Video del capítulo"></video>
+</section>
+
+<style>
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s}
+.qmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.q{font-size:16.5px;font-weight:600;line-height:1.35}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{font:inherit;text-align:left;background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;min-height:48px}
+.opt .l{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .l{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{border-radius:12px;padding:12px 14px;font-size:14px}
+.fb.good{background:var(--ok-bg);color:var(--text);border-left:4px solid var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--text);border-left:4px solid var(--bad)}
+.fb b{display:block;margin-bottom:2px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:999px;background:var(--accent-fill);color:var(--on-accent);padding:12px 22px;cursor:pointer;align-self:flex-start;min-height:46px}
+.btn.alt{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.result{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.score{font-size:44px;font-weight:700;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+.score small{font-size:18px;color:var(--muted);font-weight:500}
+.level{font-size:17px;font-weight:600}
+</style>
+<section class="sec" aria-labelledby="h-eval">
+  <h2 id="h-eval">Ponte a prueba</h2>
+  <p class="sub">Cinco situaciones del día a día. Elige lo que harías y mira por qué.</p>
+  <div class="quiz" id="quiz">
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <div class="qmeta"><span id="qn"></span><span id="qs"></span></div>
+    <div id="play">
+      <p class="q" id="qtext" style="margin-bottom:14px"></p>
+      <div class="opts" id="opts"></div>
+      <div id="fb" aria-live="polite" style="margin-top:14px"></div>
+      <button class="btn" id="next" hidden style="margin-top:14px">Siguiente</button>
+    </div>
+    <div class="result" id="result" hidden>
+      <div class="score" id="score"></div>
+      <div class="level" id="level"></div>
+      <p id="msg" style="color:var(--muted);font-size:14px"></p>
+      <button class="btn alt" id="again">Repetir la evaluación</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.take{background:linear-gradient(135deg,#43175a,#622482 60%,#043381);color:#fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.take h2{font-size:18px;font-weight:600;color:#fff}
+.take ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.take li::marker{color:var(--sky)}
+.foot{margin-top:28px;font-size:12px;color:var(--muted)}
+</style>
+<section class="sec" aria-labelledby="h-llevar">
+  <div class="take">
+    <h2 id="h-llevar">Llévalo en la cabeza</h2>
+    <ul>
+      <li>VIDAS sirve para cualquier vehículo.</li>
+      <li>Cada vehículo tiene su preoperacional.</li>
+      <li>Recorrido ocasional: se reporta antes de salir.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+
+  /* Vehículos */
+  var S=[
+    {t:"Carro o camioneta",l:[
+      ["V","<b>Verifica:</b> preoperacional, documentos al día, cinturón para todos, celular guardado y carga bien asegurada."],
+      ["I","<b>Identifica el piso:</b> con lluvia, reduce antes y no frenes de golpe. Si la llanta pierde agarre sobre el agua, suelta el acelerador y mantén el volante firme."],
+      ["D","<b>Deja espacio:</b> tres segundos como mínimo, más con lluvia o carga. Mira siempre las motos por el espejo y el punto ciego."],
+      ["A","<b>Anticípate:</b> en cruces mira dos veces, da prelación a peatones y revisa el espejo antes de girar. Al abrir la puerta, mira que no venga una moto o bicicleta."],
+      ["S","<b>Suaviza:</b> frena de forma progresiva y con tiempo. Si tu carro tiene ABS, pisa firme el freno y no lo sueltes."]]},
+    {t:"Vehículo pesado",l:[
+      ["V","<b>Verifica:</b> preoperacional del vehículo pesado, frenos, llantas, luces y carga asegurada y dentro del peso permitido. Descansa antes de manejar."],
+      ["I","<b>Identifica el piso:</b> con lluvia o pendientes, baja la velocidad desde antes. Un vehículo pesado tarda mucho más en detenerse."],
+      ["D","<b>Deja espacio:</b> más de tres segundos, y más aún con carga o lluvia. Tu vehículo necesita mucha más distancia para frenar."],
+      ["A","<b>Anticípate:</b> tienes puntos ciegos grandes. Revisa los espejos, gira con espacio y presta atención a motos, bicicletas y peatones."],
+      ["S","<b>Suaviza:</b> frena con tiempo y de forma progresiva. En bajadas, usa también el freno de motor para no recalentar los frenos."]]},
+    {t:"Bicicleta, patineta y otros no automotores",l:[
+      ["V","<b>Verifica:</b> preoperacional del formato de no automotores: frenos, llantas, luces y timbre. Casco abrochado y algo que te haga visible."],
+      ["I","<b>Identifica el piso:</b> el piso mojado, las tapas, los rieles y la arena resbalan más con ruedas pequeñas. Reduce antes."],
+      ["D","<b>Deja espacio:</b> no te pegues a buses ni al costado de vehículos grandes. Mantén distancia de los carros parqueados por si abren una puerta."],
+      ["A","<b>Anticípate:</b> en cruces, hazte ver y cede el paso. Asume que el conductor no te ve."],
+      ["S","<b>Suaviza:</b> usa los dos frenos de forma progresiva y frena antes de girar."]]}
+  ];
+  function draw(k){
+    $("st").textContent=S[k].t;
+    var u=$("sl");u.innerHTML="";
+    S[k].l.forEach(function(x){var li=document.createElement("li");li.innerHTML='<span class="k">'+x[0]+'</span><span>'+x[1]+'</span>';u.appendChild(li);});
+  }
+  function init(){draw(0);}
+  document.querySelectorAll("#sit .chip").forEach(function(c){c.addEventListener("click",function(){
+    document.querySelectorAll("#sit .chip").forEach(function(o){o.setAttribute("aria-pressed","false")});
+    c.setAttribute("aria-pressed","true");draw(+c.dataset.k);
+  });});
+
+  /* Evaluación */
+  var Q=[{"q": "Vas en carro y quieres abrir la puerta en la calle. ¿Qué haces?", "o": ["Abro de una vez, ya me estacioné.", "Miro por el espejo y por encima del hombro por si viene una moto o bicicleta.", "Abro un poco y espero que me avisen."], "a": 1, "e": "Abrir la puerta sin mirar es una causa común de choques con motos y bicicletas. Mirar antes cuesta un segundo."}, {"q": "Conduces un vehículo pesado con carga y empieza a llover. ¿Qué haces con la distancia?", "o": ["La dejo igual, tengo buenos frenos.", "La aumento bastante: el peso y el piso mojado alargan la frenada.", "La reduzco para ver mejor al de adelante."], "a": 1, "e": "Un vehículo pesado necesita mucho más espacio para frenar, y con lluvia todavía más."}, {"q": "Vas en bicicleta y pasas junto a un bus. ¿Qué es lo más seguro?", "o": ["Pegarme a su costado para ir rápido.", "Mantener distancia y no quedarme en su punto ciego.", "Adelantarlo por la derecha sin mirar."], "a": 1, "e": "El conductor del bus puede no verte. Mantén distancia y ubícate donde puedan verte."}, {"q": "Tu carro tiene ABS y debes frenar fuerte. ¿Qué haces?", "o": ["Bombeo el freno varias veces.", "Piso firme el freno y no lo suelto.", "Suelto el freno cuando siento vibración."], "a": 1, "e": "Con ABS el sistema evita que se bloqueen las llantas. Pisa firme y mantén la presión, y mira hacia donde quieres ir."}, {"q": "Vas a salir en bicicleta de la oficina a visitar a un cliente en un recorrido que no estaba planificado. ¿Qué debes hacer?", "o": ["Salir y avisar al llegar.", "Hacer el preoperacional de no automotores y reportar el recorrido ocasional con la autorización de mi jefe.", "Pedirle a un compañero que avise por mí."], "a": 1, "e": "Todo recorrido ocasional se reporta antes de salir, sin importar el vehículo. Así hay respaldo si pasa algo."}];
+  var i=0,score=0,locked=false,L=["A","B","C"];
+  function show(){
+    locked=false;var q=Q[i];
+    $("qn").textContent="Pregunta "+(i+1)+" de "+Q.length;
+    $("qs").textContent=score+" "+(score===1?"acierto":"aciertos");
+    $("bar").style.width=(i/Q.length*100)+"%";
+    $("qtext").textContent=q.q;$("fb").innerHTML="";$("next").hidden=true;
+    var box=$("opts");box.innerHTML="";
+    q.o.forEach(function(t,k){
+      var b=document.createElement("button");
+      b.type="button";b.className="opt";
+      b.innerHTML='<span class="l">'+L[k]+'</span><span></span>';
+      b.lastChild.textContent=t;
+      b.addEventListener("click",function(){pick(k)});
+      box.appendChild(b);
+    });
+  }
+  function pick(k){
+    if(locked)return;locked=true;
+    var q=Q[i],ok=k===q.a;if(ok)score++;
+    var bs=$("opts").children;
+    for(var n=0;n<bs.length;n++){bs[n].disabled=true;if(n===q.a)bs[n].classList.add("right");}
+    if(!ok)bs[k].classList.add("wrong");
+    $("fb").innerHTML='<div class="fb '+(ok?"good":"bad")+'"><b>'+(ok?"Bien visto.":"Casi.")+'</b><span id="fbt"></span></div>';
+    $("fbt").textContent=q.e;
+    $("qs").textContent=score+" "+(score===1?"acierto":"aciertos");
+    $("next").textContent=i===Q.length-1?"Ver mi resultado":"Siguiente";
+    $("next").hidden=false;$("next").focus();
+  }
+  function end(){
+    $("play").hidden=true;$("result").hidden=false;$("bar").style.width="100%";
+    $("qn").textContent="Evaluación terminada";
+    $("score").innerHTML=score+' <small>de '+Q.length+'</small>';
+    var lv,m;
+    if(score===Q.length){lv="Guardián en cualquier vehículo";m="Aplicas VIDAS sin importar el medio. Ya terminaste toda la guía.";}
+    else if(score>=3){lv="Vas bien";m="Te falta afinar un par de situaciones. Repasa tu tipo de vehículo y vuelve a intentarlo.";}
+    else{lv="A repasar";m="Lee de nuevo el selector de vehículos y repite la evaluación.";}
+    $("level").textContent=lv;$("msg").textContent=m;
+  }
+  $("next").addEventListener("click",function(){if(i===Q.length-1){end();}else{i++;show();}});
+  $("again").addEventListener("click",function(){i=0;score=0;$("result").hidden=true;$("play").hidden=false;show();});
+  init();show();
+})();
+</script>
+</body>
+</html>

@@ -770,6 +770,9 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#btn-tipo-ocasional").addEventListener("click", () => elegirTipo("ocasional"));
   $("#btn-volver-tipo").addEventListener("click", renderInicio);
   $("#btn-iniciar-prueba").addEventListener("click", irAPrueba);
+  // v1.15.0: la guía son páginas aparte que abren en la misma pestaña; su enlace
+  // "← Volver a la app" regresa a esta bienvenida.
+  $("#btn-guia").addEventListener("click", () => { location.href = "guia/index.html"; });
   // v1.13.0: con 3 intentos fuera de la referencia, primero el refuerzo
   $("#btn-ir-teorica").addEventListener("click", () => (typeof Refuerzo !== "undefined" && Refuerzo.bloqueado("teorica") && !ModTeorica.hayPendiente()) ? Refuerzo.abrir("teorica") : ModTeorica.abrir());
   $("#btn-ir-headsense").addEventListener("click", () => ModTelemetria.abrir());

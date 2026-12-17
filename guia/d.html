@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deja espacio con el de adelante, método VIDAS</title>
+<meta name="claude:search" content="Capítulo interactivo para celular de una guía de conducción segura en moto. Enseña a dejar espacio con el vehículo de adelante: regla de los tres segundos, cuándo ampliarla, qué hacer en semáforos y cerca de vehículos grandes. Incluye una calculadora de distancia, un espacio para video y una evaluación de cinco situaciones con puntaje. Morado y celeste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.vid{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:16px;background:#000}
+/* Idea: guía de bolsillo en una sola columna, morado Eficacia con acentos celestes. */
+:root{
+  --bg:#ffffff; --surface:#f6f2fa; --line:#e2d8ec; --text:#1d1a26; --muted:#5b5667;
+  --accent:#622482; --accent-fill:#622482; --on-accent:#ffffff; --sky:#41c0f0; --navy:#043381;
+  --ok:#1b7a4b; --ok-bg:#e6f4ec; --bad:#b3261e; --bad-bg:#fbe9e7;
+  --font-display:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-body:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14101b; --surface:#1e1829; --line:#352b47; --text:#f1eef6; --muted:#bbb2c9;
+    --accent:#cf9ae9; --accent-fill:#7a35a0; --on-accent:#ffffff; --sky:#5ccbf5; --navy:#8fb4ff;
+    --ok:#6fd49c; --ok-bg:#16301f; --bad:#ff9a92; --bad-bg:#3a1b19;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14101b; --surface:#1e1829; --line:#352b47; --text:#f1eef6; --muted:#bbb2c9;
+  --accent:#cf9ae9; --accent-fill:#7a35a0; --on-accent:#ffffff; --sky:#5ccbf5; --navy:#8fb4ff;
+  --ok:#6fd49c; --ok-bg:#16301f; --bad:#ff9a92; --bad-bg:#3a1b19;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--font-display);line-height:1.2;text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 48px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html" style="display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none">← Volver a la guía</a>
+
+
+<style>
+.top{padding:20px 0 4px;display:flex;flex-direction:column;gap:2px}
+.top .kicker{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.top .motto{font-size:12px;color:var(--muted)}
+.letters{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 8px;padding:0;list-style:none}
+.letters li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:10.5px;color:var(--muted);min-width:0}
+.letters .dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;border:2px dashed var(--line);color:var(--muted)}
+.letters .on .dot{background:var(--accent-fill);border:2px solid var(--accent-fill);color:var(--on-accent)}
+.letters .on{color:var(--text);font-weight:600}
+h1.title{font-size:30px;font-weight:700;color:var(--accent);margin:18px 0 8px}
+.lead{color:var(--muted)}
+.sec{margin-top:32px;display:flex;flex-direction:column;gap:14px}
+.sec h2{font-size:20px;font-weight:600}
+.sec .sub{font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+<header class="top">
+  <span class="kicker">Conductor Guardián de Vidas · Método VIDAS</span>
+  <span class="motto">Alerta y consciente. CuidArte es un arte.</span>
+</header>
+<ol class="letters" aria-label="Letras del método VIDAS">
+  <li><span class="dot">V</span>Verifica</li>
+  <li><span class="dot">I</span>Identifica</li>
+  <li class="on" aria-current="step"><span class="dot">D</span>Deja espacio</li>
+  <li><span class="dot">A</span>Anticípate</li>
+  <li><span class="dot">S</span>Suaviza</li>
+</ol>
+<h1 class="title">Deja espacio con el de adelante</h1>
+<p class="lead">El espacio es tiempo para frenar. Una moto no tiene carrocería que la proteja, así que necesita más margen que un carro. Este capítulo toma unos 8 minutos.</p>
+
+<style>
+.steps{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 14px 58px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--accent-fill);color:var(--on-accent);display:grid;place-items:center;font-weight:700}
+.steps b{display:block;font-size:16px;margin-bottom:2px}
+.steps span{font-size:14px;color:var(--muted)}
+.ruleBox{background:linear-gradient(135deg,#43175a,#622482 60%,#043381);color:#fff;border-radius:16px;padding:16px;font-size:14.5px}
+.ruleBox b{display:block;font-size:17px;margin-bottom:4px}
+</style>
+<section class="sec" aria-labelledby="h-regla">
+  <h2 id="h-regla">La regla de los tres segundos</h2>
+  <ol class="steps">
+    <li><b>Elige un punto fijo</b><span>Un poste, una señal o una raya del piso en el borde de la vía.</span></li>
+    <li><b>Mira al de adelante</b><span>Cuando su parte trasera pase por ese punto, empieza a contar.</span></li>
+    <li><b>Cuenta "mil uno, mil dos, mil tres"</b><span>Si llegas al punto antes de terminar, vas muy pegado. Suelta el acelerador y recupera espacio poco a poco.</span></li>
+  </ol>
+  <div class="ruleBox"><b>Tres segundos es el mínimo.</b>Con piso seco, buena visibilidad y la moto en buen estado. En las otras situaciones, necesitas más.</div>
+</section>
+
+<style>
+.when{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.when li{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
+.when .s{flex:none;min-width:46px;text-align:center;font-weight:700;color:var(--accent);font-size:15px;font-variant-numeric:tabular-nums}
+.when small{display:block;color:var(--muted);font-size:12.5px}
+</style>
+<section class="sec" aria-labelledby="h-amplia">
+  <h2 id="h-amplia">Cuándo ampliarla</h2>
+  <p class="sub">Súmale segundos cuando haya algo que alargue tu frenada o te quite visión.</p>
+  <ul class="when">
+    <li><span class="s">+2 s</span><span>Lluvia o piso resbaloso<small>Arena, aceite, hojas, pintura mojada.</small></span></li>
+    <li><span class="s">+1 s</span><span>Parrillero o carga<small>La moto pesa más y frena más lejos.</small></span></li>
+    <li><span class="s">+1 s</span><span>Vehículo grande adelante<small>Bus, volqueta o camión: te tapan la vía y frenan fuerte.</small></span></li>
+    <li><span class="s">+1 s</span><span>Noche o poca luz<small>Ves menos y reaccionas más tarde.</small></span></li>
+    <li><span class="s">+1 s</span><span>Cansancio, sueño o distracción<small>Tu reacción es más lenta. Si es mucho, mejor parar.</small></span></li>
+  </ul>
+</section>
+
+<style>
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.calc h3{font-size:14px;font-weight:600;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent);font-weight:600}
+.out{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.out .big{font-size:40px;font-weight:700;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+.out .u{font-size:14px;color:var(--muted)}
+.road{height:34px;border-radius:10px;background:var(--bg);border:1px solid var(--line);position:relative;overflow:hidden}
+.road .me,.road .car{position:absolute;top:6px;height:20px;border-radius:6px}
+.road .me{background:var(--accent-fill);width:26px;right:8px}
+.road .gap{position:absolute;top:16px;height:2px;background:var(--sky);right:34px;transition:width .25s}
+.road .car{background:var(--navy);width:34px;left:8px;transition:none}
+.note{font-size:12.5px;color:var(--muted)}
+</style>
+<section class="sec" aria-labelledby="h-calc">
+  <h2 id="h-calc">Calcula tu distancia</h2>
+  <p class="sub">Elige la velocidad y la situación. Verás cuántos segundos y cuántos metros aproximados necesitas.</p>
+  <div class="calc">
+    <div>
+      <h3 id="lv">Velocidad</h3>
+      <div class="chips" role="group" aria-labelledby="lv" id="spd">
+        <button type="button" class="chip" data-v="30" aria-pressed="false">30 km/h</button>
+        <button type="button" class="chip" data-v="40" aria-pressed="true">40 km/h</button>
+        <button type="button" class="chip" data-v="60" aria-pressed="false">60 km/h</button>
+      </div>
+    </div>
+    <div>
+      <h3 id="lc">Situación (puedes elegir varias)</h3>
+      <div class="chips" role="group" aria-labelledby="lc" id="cnd">
+        <button type="button" class="chip" data-s="2" aria-pressed="false">Lluvia</button>
+        <button type="button" class="chip" data-s="1" aria-pressed="false">Parrillero</button>
+        <button type="button" class="chip" data-s="1" aria-pressed="false">Vehículo grande</button>
+        <button type="button" class="chip" data-s="1" aria-pressed="false">Noche</button>
+      </div>
+    </div>
+    <div class="out" aria-live="polite">
+      <span class="big" id="o-s">3</span><span class="u">segundos</span>
+      <span class="big" id="o-m">33</span><span class="u">metros aprox.</span>
+    </div>
+    <div class="road" aria-hidden="true"><div class="car"></div><div class="gap" id="gp"></div><div class="me"></div></div>
+    <p class="note">Son valores de referencia. Con piso malo o frenos desgastados, deja aún más.</p>
+  </div>
+</section>
+
+<style>
+.cards{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.cards li{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.cards h3{font-size:16px;font-weight:600}
+.cards p{font-size:14px;color:var(--muted)}
+.cards .rule{font-size:13.5px;border-top:1px solid var(--line);padding-top:8px;color:var(--text)}
+.cards .rule b{color:var(--accent)}
+</style>
+<section class="sec" aria-labelledby="h-tec">
+  <h2 id="h-tec">Cuatro técnicas de espacio</h2>
+  <ul class="cards">
+    <li>
+      <h3>En el semáforo</h3>
+      <p>Detente dejando espacio para ver las llantas traseras del vehículo de adelante tocando el piso. Así puedes maniobrar si algo falla y no te quedas sin salida.</p>
+      <p class="rule"><b>Regla:</b> con el pie en el piso y el freno puesto, mira el espejo mientras esperas.</p>
+    </li>
+    <li>
+      <h3>Cerca de vehículos grandes</h3>
+      <p>Buses, volquetas y camiones tienen puntos ciegos. Si no ves los espejos del conductor, él no te ve. No te quedes pegado a su costado ni detrás muy cerca.</p>
+      <p class="rule"><b>Regla:</b> pásalo rápido y con espacio, o quédate atrás donde te vean.</p>
+    </li>
+    <li>
+      <h3>Mira dos vehículos adelante</h3>
+      <p>No mires solo la parte trasera del de adelante. Mira por encima, por los lados y hasta el segundo vehículo. Si ves que frenan más adelante, ya empezaste a reaccionar.</p>
+      <p class="rule"><b>Regla:</b> tu vista va lejos y revisa los espejos cada pocos segundos.</p>
+    </li>
+    <li>
+      <h3>Si alguien se te mete adelante</h3>
+      <p>Suelta el acelerador y recupera el espacio poco a poco, sin frenar de golpe y sin acelerar para pegarte. Si viene alguien atrás, avísale con un toque suave de freno.</p>
+      <p class="rule"><b>Regla:</b> recuperar espacio es mejor que reclamar el puesto.</p>
+    </li>
+  </ul>
+</section>
+
+<style>
+.video{aspect-ratio:16/9;border-radius:16px;background:linear-gradient(135deg,#2a0f3a,#622482 55%,#043381);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:20px;text-align:center}
+.video .play{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.7);display:grid;place-items:center}
+.video .play::after{content:"";margin-left:4px;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.video b{font-size:14px;font-weight:600}
+.video span{font-size:12px;opacity:.85}
+.scene{font-size:13px;color:var(--muted);background:var(--surface);border-radius:12px;padding:12px 14px}
+.scene b{color:var(--text)}
+</style>
+<section class="sec" aria-labelledby="h-video">
+  <h2 id="h-video">Video del capítulo</h2>
+  <video class="vid" controls playsinline preload="metadata" src="videos/video-D.mp4" aria-label="Video del capítulo"></video>
+</section>
+
+<style>
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s}
+.qmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.q{font-size:16.5px;font-weight:600;line-height:1.35}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{font:inherit;text-align:left;background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;min-height:48px}
+.opt .l{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .l{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{border-radius:12px;padding:12px 14px;font-size:14px}
+.fb.good{background:var(--ok-bg);color:var(--text);border-left:4px solid var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--text);border-left:4px solid var(--bad)}
+.fb b{display:block;margin-bottom:2px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:999px;background:var(--accent-fill);color:var(--on-accent);padding:12px 22px;cursor:pointer;align-self:flex-start;min-height:46px}
+.btn.alt{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.result{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.score{font-size:44px;font-weight:700;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+.score small{font-size:18px;color:var(--muted);font-weight:500}
+.level{font-size:17px;font-weight:600}
+</style>
+<section class="sec" aria-labelledby="h-eval">
+  <h2 id="h-eval">Ponte a prueba</h2>
+  <p class="sub">Cinco situaciones del día a día. Elige lo que harías y mira por qué.</p>
+  <div class="quiz" id="quiz">
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <div class="qmeta"><span id="qn"></span><span id="qs"></span></div>
+    <div id="play">
+      <p class="q" id="qtext" style="margin-bottom:14px"></p>
+      <div class="opts" id="opts"></div>
+      <div id="fb" aria-live="polite" style="margin-top:14px"></div>
+      <button class="btn" id="next" hidden style="margin-top:14px">Siguiente</button>
+    </div>
+    <div class="result" id="result" hidden>
+      <div class="score" id="score"></div>
+      <div class="level" id="level"></div>
+      <p id="msg" style="color:var(--muted);font-size:14px"></p>
+      <button class="btn alt" id="again">Repetir la evaluación</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.take{background:linear-gradient(135deg,#43175a,#622482 60%,#043381);color:#fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.take h2{font-size:18px;font-weight:600;color:#fff}
+.take ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.take li::marker{color:var(--sky)}
+.foot{margin-top:28px;font-size:12px;color:var(--muted)}
+</style>
+<section class="sec" aria-labelledby="h-llevar">
+  <div class="take">
+    <h2 id="h-llevar">Llévalo en la cabeza</h2>
+    <ul>
+      <li>Tres segundos como mínimo. Más con lluvia, parrillero, vehículo grande o noche.</li>
+      <li>En el semáforo, ve las llantas traseras del de adelante.</li>
+      <li>Si no ves los espejos de un vehículo grande, no te ve.</li>
+      <li>Recupera el espacio con calma, sin frenazo.</li>
+    </ul>
+  </div>
+  <p class="foot">Las distancias son de referencia.</p>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+
+  /* Calculadora */
+  var v=40;
+  function calc(){
+    var s=3;
+    document.querySelectorAll("#cnd .chip").forEach(function(c){if(c.getAttribute("aria-pressed")==="true")s+=+c.dataset.s;});
+    var m=Math.round(v/3.6*s);
+    $("o-s").textContent=s;$("o-m").textContent=m;
+    $("gp").style.width=Math.min(100,m/2.2)+"%";
+  }
+  document.querySelectorAll("#spd .chip").forEach(function(c){c.addEventListener("click",function(){
+    document.querySelectorAll("#spd .chip").forEach(function(o){o.setAttribute("aria-pressed","false")});
+    c.setAttribute("aria-pressed","true");v=+c.dataset.v;calc();
+  });});
+  document.querySelectorAll("#cnd .chip").forEach(function(c){c.addEventListener("click",function(){
+    c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")==="true"?"false":"true");calc();
+  });});
+
+  /* Evaluación */
+  var Q=[
+    {q:"Vas detrás de un bus a 40 km/h y empieza a llover. ¿Qué haces con el espacio?",
+     o:["Lo dejo igual, 3 segundos.","Lo aumento: con lluvia necesito más tiempo para frenar.","Me acerco más para ver mejor por la lluvia."],
+     a:1,
+     e:"Con piso mojado la moto tarda más en frenar. Suma segundos a tu margen y frena suave. Acercarte te quita tiempo, no visión."},
+    {q:"Cuentas dos segundos entre el poste y tu moto. ¿Qué significa?",
+     o:["Estoy bien, es suficiente.","Voy muy pegado. Debo soltar el acelerador y ganar espacio.","Debo frenar fuerte para separarme."],
+     a:1,
+     e:"El mínimo es tres segundos. Si cuentas menos, suelta el acelerador y recupera espacio poco a poco. Un frenazo puede ser peor."},
+    {q:"Estás en un semáforo en rojo detrás de un carro. ¿Cuánto espacio dejas?",
+     o:["Me pego a su defensa para avanzar rápido.","El suficiente para ver sus llantas traseras tocando el piso.","Me quedo lejos, a media cuadra."],
+     a:1,
+     e:"Con ese espacio tienes salida si algo falla y no quedas atrapado. Pegarte te deja sin maniobra, y quedarte muy lejos invita a que otros se metan."},
+    {q:"Vas al lado de una volqueta y no ves sus espejos. ¿Qué haces?",
+     o:["Sigo, la volqueta ya me vio.","Me alejo de su costado: si no veo sus espejos, el conductor no me ve.","Toco el pito y sigo a su lado."],
+     a:1,
+     e:"Los vehículos grandes tienen puntos ciegos amplios. Sal de ahí, ya sea adelantando con espacio o quedándote atrás donde te vean."},
+    {q:"Un carro se mete adelante y te deja muy poco espacio. ¿Qué es lo mejor?",
+     o:["Acelero para pegarme y que no se vuelva a meter.","Suelto el acelerador y recupero el espacio poco a poco, sin frenazo.","Freno de golpe para dejarle claro el error."],
+     a:1,
+     e:"Recuperar el espacio con calma evita un alcance, tuyo o de quien viene detrás. Reclamar el puesto no vale el riesgo."}
+  ];
+  var i=0,score=0,locked=false,L=["A","B","C"];
+  function show(){
+    locked=false;var q=Q[i];
+    $("qn").textContent="Pregunta "+(i+1)+" de "+Q.length;
+    $("qs").textContent=score+" "+(score===1?"acierto":"aciertos");
+    $("bar").style.width=(i/Q.length*100)+"%";
+    $("qtext").textContent=q.q;$("fb").innerHTML="";$("next").hidden=true;
+    var box=$("opts");box.innerHTML="";
+    q.o.forEach(function(t,k){
+      var b=document.createElement("button");
+      b.type="button";b.className="opt";
+      b.innerHTML='<span class="l">'+L[k]+'</span><span></span>';
+      b.lastChild.textContent=t;
+      b.addEventListener("click",function(){pick(k)});
+      box.appendChild(b);
+    });
+  }
+  function pick(k){
+    if(locked)return;locked=true;
+    var q=Q[i],ok=k===q.a;if(ok)score++;
+    var bs=$("opts").children;
+    for(var n=0;n<bs.length;n++){bs[n].disabled=true;if(n===q.a)bs[n].classList.add("right");}
+    if(!ok)bs[k].classList.add("wrong");
+    $("fb").innerHTML='<div class="fb '+(ok?"good":"bad")+'"><b>'+(ok?"Bien visto.":"Casi.")+'</b><span id="fbt"></span></div>';
+    $("fbt").textContent=q.e;
+    $("qs").textContent=score+" "+(score===1?"acierto":"aciertos");
+    $("next").textContent=i===Q.length-1?"Ver mi resultado":"Siguiente";
+    $("next").hidden=false;$("next").focus();
+  }
+  function end(){
+    $("play").hidden=true;$("result").hidden=false;$("bar").style.width="100%";
+    $("qn").textContent="Evaluación terminada";
+    $("score").innerHTML=score+' <small>de '+Q.length+'</small>';
+    var lv,m;
+    if(score===Q.length){lv="Guardián del espacio";m="Ya cuidas tu margen en cada situación. Sigue con la letra A: anticiparte en cruces y giros.";}
+    else if(score>=3){lv="Vas bien";m="Te falta afinar un par de situaciones. Repasa cuándo ampliar la distancia y vuelve a intentarlo.";}
+    else{lv="A repasar";m="Lee de nuevo la regla de los tres segundos y las técnicas, y repite la evaluación.";}
+    $("level").textContent=lv;$("msg").textContent=m;
+  }
+  $("next").addEventListener("click",function(){if(i===Q.length-1){end();}else{i++;show();}});
+  $("again").addEventListener("click",function(){i=0;score=0;$("result").hidden=true;$("play").hidden=false;show();});
+  calc();show();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anticípate en cruces y giros, método VIDAS</title>
+<meta name="claude:search" content="Capítulo interactivo para celular de una guía de conducción segura en moto. Enseña a anticiparse en cruces y giros con la regla reduce, mira y hazte ver, con cinco situaciones de riesgo que se tocan para ver qué hacer, un espacio para video y una evaluación de cinco preguntas con puntaje. Morado y celeste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.vid{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:16px;background:#000}
+/* Idea: guía de bolsillo en una sola columna, morado Eficacia con acentos celestes. */
+:root{
+  --bg:#ffffff; --surface:#f6f2fa; --line:#e2d8ec; --text:#1d1a26; --muted:#5b5667;
+  --accent:#622482; --accent-fill:#622482; --on-accent:#ffffff; --sky:#41c0f0; --navy:#043381;
+  --ok:#1b7a4b; --ok-bg:#e6f4ec; --bad:#b3261e; --bad-bg:#fbe9e7;
+  --font-display:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-body:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14101b; --surface:#1e1829; --line:#352b47; --text:#f1eef6; --muted:#bbb2c9;
+    --accent:#cf9ae9; --accent-fill:#7a35a0; --on-accent:#ffffff; --sky:#5ccbf5; --navy:#8fb4ff;
+    --ok:#6fd49c; --ok-bg:#16301f; --bad:#ff9a92; --bad-bg:#3a1b19;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14101b; --surface:#1e1829; --line:#352b47; --text:#f1eef6; --muted:#bbb2c9;
+  --accent:#cf9ae9; --accent-fill:#7a35a0; --on-accent:#ffffff; --sky:#5ccbf5; --navy:#8fb4ff;
+  --ok:#6fd49c; --ok-bg:#16301f; --bad:#ff9a92; --bad-bg:#3a1b19;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--font-display);line-height:1.2;text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 48px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html" style="display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none">← Volver a la guía</a>
+
+
+<style>
+.top{padding:20px 0 4px;display:flex;flex-direction:column;gap:2px}
+.top .kicker{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.top .motto{font-size:12px;color:var(--muted)}
+.letters{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 8px;padding:0;list-style:none}
+.letters li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:10.5px;color:var(--muted);min-width:0}
+.letters .dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;border:2px dashed var(--line);color:var(--muted)}
+.letters .on .dot{background:var(--accent-fill);border:2px solid var(--accent-fill);color:var(--on-accent)}
+.letters .on{color:var(--text);font-weight:600}
+h1.title{font-size:30px;font-weight:700;color:var(--accent);margin:18px 0 8px}
+.lead{color:var(--muted)}
+.sec{margin-top:32px;display:flex;flex-direction:column;gap:14px}
+.sec h2{font-size:20px;font-weight:600}
+.sec .sub{font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+<header class="top">
+  <span class="kicker">Conductor Guardián de Vidas · Método VIDAS</span>
+  <span class="motto">Alerta y consciente. CuidArte es un arte.</span>
+</header>
+<ol class="letters" aria-label="Letras del método VIDAS">
+  <li><span class="dot">V</span>Verifica</li>
+  <li><span class="dot">I</span>Identifica</li>
+  <li><span class="dot">D</span>Deja espacio</li>
+  <li class="on" aria-current="step"><span class="dot">A</span>Anticípate</li>
+  <li><span class="dot">S</span>Suaviza</li>
+</ol>
+<h1 class="title">Anticípate en cruces y giros</h1>
+<p class="lead">Muchos choques en cruces pasan porque el otro conductor no te vio o porque tú no lo viste a tiempo. Anticiparte es decidir antes de llegar. Este capítulo toma unos 8 minutos.</p>
+
+<style>
+.steps{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 14px 58px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--accent-fill);color:var(--on-accent);display:grid;place-items:center;font-weight:700}
+.steps b{display:block;font-size:16px;margin-bottom:2px}
+.steps span{font-size:14px;color:var(--muted)}
+.ruleBox{background:linear-gradient(135deg,#43175a,#622482 60%,#043381);color:#fff;border-radius:16px;padding:16px;font-size:14.5px}
+.ruleBox b{display:block;font-size:17px;margin-bottom:4px}
+.cards{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.cards li{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.cards h3{font-size:16px;font-weight:600}
+.cards p{font-size:14px;color:var(--muted)}
+.cards .rule{font-size:13.5px;border-top:1px solid var(--line);padding-top:8px;color:var(--text)}
+.cards .rule b{color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h3{font-size:16px;font-weight:600;color:var(--accent)}
+.panel ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.panel ul li::marker{color:var(--sky)}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--sky);transition:width .25s}
+.mrow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+</style>
+<section class="sec" aria-labelledby="h-regla">
+  <h2 id="h-regla">Antes de cada cruce: reduce, mira, hazte ver</h2>
+  <ol class="steps">
+    <li><b>Reduce</b><span>Suelta el acelerador y baja la velocidad antes de llegar. Frena antes del cruce, no dentro de él.</span></li>
+    <li><b>Mira</b><span>Izquierda, derecha y otra vez izquierda. Busca los ojos del otro conductor y mira las llantas delanteras de los carros que podrían salir.</span></li>
+    <li><b>Hazte ver</b><span>Luces encendidas, ropa visible y una posición donde te vean. Nunca te quedes en el punto ciego de otro vehículo.</span></li>
+  </ol>
+  <div class="ruleBox"><b>Asume que no te ven.</b>En un cruce, el conductor puede estar mirando bien y aun así no verte. Decide como si fuera así.</div>
+</section>
+
+<section class="sec" aria-labelledby="h-tab">
+  <h2 id="h-tab">Situaciones de riesgo</h2>
+  <p class="sub">Toca una situación para ver qué hacer.</p>
+  <div class="panel">
+    <div class="chips" role="group" aria-label="Situaciones" id="sit">
+      <button type="button" class="chip" aria-pressed="true" data-k="0">Carro que gira</button>
+      <button type="button" class="chip" aria-pressed="false" data-k="1">Salida lateral</button>
+      <button type="button" class="chip" aria-pressed="false" data-k="2">Tu giro a la izquierda</button>
+      <button type="button" class="chip" aria-pressed="false" data-k="3">Cambio de carril</button>
+      <button type="button" class="chip" aria-pressed="false" data-k="4">Semáforo en verde</button>
+    </div>
+    <div aria-live="polite"><h3 id="st"></h3><ul id="sl"></ul></div>
+  </div>
+</section>
+
+
+<style>
+.video{aspect-ratio:16/9;border-radius:16px;background:linear-gradient(135deg,#2a0f3a,#622482 55%,#043381);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:20px;text-align:center}
+.video .play{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.7);display:grid;place-items:center}
+.video .play::after{content:"";margin-left:4px;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.video b{font-size:14px;font-weight:600}
+.video span{font-size:12px;opacity:.85}
+.scene{font-size:13px;color:var(--muted);background:var(--surface);border-radius:12px;padding:12px 14px}
+.scene b{color:var(--text)}
+</style>
+<section class="sec" aria-labelledby="h-video">
+  <h2 id="h-video">Video del capítulo</h2>
+  <video class="vid" controls playsinline preload="metadata" src="videos/video-A.mp4" aria-label="Video del capítulo"></video>
+</section>
+
+<style>
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s}
+.qmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.q{font-size:16.5px;font-weight:600;line-height:1.35}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{font:inherit;text-align:left;background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;min-height:48px}
+.opt .l{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .l{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{border-radius:12px;padding:12px 14px;font-size:14px}
+.fb.good{background:var(--ok-bg);color:var(--text);border-left:4px solid var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--text);border-left:4px solid var(--bad)}
+.fb b{display:block;margin-bottom:2px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:999px;background:var(--accent-fill);color:var(--on-accent);padding:12px 22px;cursor:pointer;align-self:flex-start;min-height:46px}
+.btn.alt{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.result{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.score{font-size:44px;font-weight:700;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+.score small{font-size:18px;color:var(--muted);font-weight:500}
+.level{font-size:17px;font-weight:600}
+</style>
+<section class="sec" aria-labelledby="h-eval">
+  <h2 id="h-eval">Ponte a prueba</h2>
+  <p class="sub">Cinco situaciones del día a día. Elige lo que harías y mira por qué.</p>
+  <div class="quiz" id="quiz">
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <div class="qmeta"><span id="qn"></span><span id="qs"></span></div>
+    <div id="play">
+      <p class="q" id="qtext" style="margin-bottom:14px"></p>
+      <div class="opts" id="opts"></div>
+      <div id="fb" aria-live="polite" style="margin-top:14px"></div>
+      <button class="btn" id="next" hidden style="margin-top:14px">Siguiente</button>
+    </div>
+    <div class="result" id="result" hidden>
+      <div class="score" id="score"></div>
+      <div class="level" id="level"></div>
+      <p id="msg" style="color:var(--muted);font-size:14px"></p>
+      <button class="btn alt" id="again">Repetir la evaluación</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.take{background:linear-gradient(135deg,#43175a,#622482 60%,#043381);color:#fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.take h2{font-size:18px;font-weight:600;color:#fff}
+.take ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.take li::marker{color:var(--sky)}
+.foot{margin-top:28px;font-size:12px;color:var(--muted)}
+</style>
+<section class="sec" aria-labelledby="h-llevar">
+  <div class="take">
+    <h2 id="h-llevar">Llévalo en la cabeza</h2>
+    <ul>
+      <li>Reduce antes del cruce, no dentro de él.</li>
+      <li>Mira izquierda, derecha e izquierda, y busca los ojos del otro.</li>
+      <li>Hazte ver y no te quedes en puntos ciegos.</li>
+      <li>Asume que no te ven.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+
+  /* Situaciones */
+  var S=[
+    {t:"Carro que gira frente a ti",l:["Es una de las situaciones más peligrosas: el carro gira y te cierra el paso.","Reduce al acercarte y mira sus llantas delanteras y su direccional.","No asumas que te vio, aunque estés en su carril.","Prepárate para frenar suave y guarda espacio para maniobrar."]},
+    {t:"Salida desde una vía lateral o parqueadero",l:["Hazte ver: luces encendidas y, si es necesario, un toque de pito.","Reduce antes de pasar frente a salidas, entradas de edificios y parqueaderos.","Mira si el vehículo avanza o tiene las luces de reversa encendidas.","Si no ves bien la salida, pasa despacio y con los dedos cerca del freno."]},
+    {t:"Tu giro a la izquierda",l:["Mira el espejo y el hombro, y señaliza con tiempo.","Reduce antes de girar y frena antes de inclinar la moto.","Cede el paso al que viene de frente. Gira solo cuando el espacio sea claro.","Si no puedes verlo bien, espera: puedes girar en otro punto más seguro."]},
+    {t:"Cambio de carril",l:["Espejo, hombro y direccional, en ese orden.","Revisa que el carril esté libre y que nadie se acerque por tu punto ciego.","Cambia de forma gradual y sin acelerar de golpe.","Si dudas, no cambies. Espera otro espacio."]},
+    {t:"Semáforo en verde",l:["Un verde no es una garantía. Mira a ambos lados antes de entrar.","Si el verde lleva rato, reduce: puede cambiar mientras cruzas.","Cuidado con quienes pasan en rojo o en amarillo.","Entra en el cruce solo si ya sabes por dónde sales."]}
+  ];
+  function draw(k){
+    $("st").textContent=S[k].t;
+    var u=$("sl");u.innerHTML="";
+    S[k].l.forEach(function(x){var li=document.createElement("li");li.textContent=x;u.appendChild(li);});
+  }
+  function init(){draw(0);}
+  document.querySelectorAll("#sit .chip").forEach(function(c){c.addEventListener("click",function(){
+    document.querySelectorAll("#sit .chip").forEach(function(o){o.setAttribute("aria-pressed","false")});
+    c.setAttribute("aria-pressed","true");draw(+c.dataset.k);
+  });});
+
+  /* Evaluación */
+  var Q=[{"q": "Te acercas a un cruce y un carro de frente tiene la direccional izquierda encendida. ¿Qué haces?", "o": ["Acelero para pasar antes de que gire.", "Reduzco, miro sus llantas delanteras y me preparo para frenar suave.", "Toco el pito y sigo igual."], "a": 1, "e": "Un carro que gira frente a ti puede cerrarte el paso. Reducir y mirar sus llantas te da tiempo. El pito solo no basta."}, {"q": "El semáforo lleva rato en verde y vas a cruzar. ¿Cuál es lo mejor?", "o": ["Cruzo a la misma velocidad, tengo verde.", "Reduzco y miro a los lados: puede cambiar o alguien puede pasar en rojo.", "Acelero para pasar antes de que cambie."], "a": 1, "e": "El verde no impide que alguien cruce. Reducir y mirar a los lados te da margen si algo falla."}, {"q": "Vas a girar a la izquierda y viene un vehículo de frente. ¿Qué haces?", "o": ["Giro rápido, me da tiempo.", "Cedo el paso y giro cuando el espacio sea claro.", "Toco el pito y giro."], "a": 1, "e": "Calcular mal la velocidad del otro es muy común. Si dudas, espera: perder unos segundos es mejor que cruzarte."}, {"q": "Pasas frente a la salida de un parqueadero y no ves bien. ¿Qué haces?", "o": ["Sigo igual, el conductor debe verme.", "Paso despacio, con luces encendidas y listo para frenar.", "Paso rápido para salir pronto de la zona."], "a": 1, "e": "Las salidas ocultas son una trampa. Reducir y hacerte ver te da tiempo si un vehículo sale."}, {"q": "Quieres cambiar de carril. ¿Cuál es el orden correcto?", "o": ["Direccional, acelero y cambio.", "Espejo, hombro, direccional y cambio gradual.", "Solo miro el espejo y cambio."], "a": 1, "e": "El espejo no muestra todo. Mirar por encima del hombro revisa el punto ciego, y la direccional avisa a los demás."}];
+  var i=0,score=0,locked=false,L=["A","B","C"];
+  function show(){
+    locked=false;var q=Q[i];
+    $("qn").textContent="Pregunta "+(i+1)+" de "+Q.length;
+    $("qs").textContent=score+" "+(score===1?"acierto":"aciertos");
+    $("bar").style.width=(i/Q.length*100)+"%";
+    $("qtext").textContent=q.q;$("fb").innerHTML="";$("next").hidden=true;
+    var box=$("opts");box.innerHTML="";
+    q.o.forEach(function(t,k){
+      var b=document.createElement("button");
+      b.type="button";b.className="opt";
+      b.innerHTML='<span class="l">'+L[k]+'</span><span></span>';
+      b.lastChild.textContent=t;
+      b.addEventListener("click",function(){pick(k)});
+      box.appendChild(b);
+    });
+  }
+  function pick(k){
+    if(locked)return;locked=true;
+    var q=Q[i],ok=k===q.a;if(ok)score++;
+    var bs=$("opts").children;
+    for(var n=0;n<bs.length;n++){bs[n].disabled=true;if(n===q.a)bs[n].classList.add("right");}
+    if(!ok)bs[k].classList.add("wrong");
+    $("fb").innerHTML='<div class="fb '+(ok?"good":"bad")+'"><b>'+(ok?"Bien visto.":"Casi.")+'</b><span id="fbt"></span></div>';
+    $("fbt").textContent=q.e;
+    $("qs").textContent=score+" "+(score===1?"acierto":"aciertos");
+    $("next").textContent=i===Q.length-1?"Ver mi resultado":"Siguiente";
+    $("next").hidden=false;$("next").focus();
+  }
+  function end(){
+    $("play").hidden=true;$("result").hidden=false;$("bar").style.width="100%";
+    $("qn").textContent="Evaluación terminada";
+    $("score").innerHTML=score+' <small>de '+Q.length+'</small>';
+    var lv,m;
+    if(score===Q.length){lv="Guardián de los cruces";m="Ya decides antes de llegar al cruce. Sigue con la letra S: suavizar el frenado.";}
+    else if(score>=3){lv="Vas bien";m="Te falta afinar un par de situaciones. Repasa reduce, mira y hazte ver, y vuelve a intentarlo.";}
+    else{lv="A repasar";m="Lee de nuevo la regla y las situaciones de riesgo, y repite la evaluación.";}
+    $("level").textContent=lv;$("msg").textContent=m;
+  }
+  $("next").addEventListener("click",function(){if(i===Q.length-1){end();}else{i++;show();}});
+  $("again").addEventListener("click",function(){i=0;score=0;$("result").hidden=true;$("play").hidden=false;show();});
+  init();show();
+})();
+</script>
+</body>
+</html>
