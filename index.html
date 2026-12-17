@@ -104,12 +104,6 @@
           <p id="tamizaje-aviso-guia" class="aviso-guia hidden">Esta herramienta genera indicadores orientativos para gestión en seguridad vial. No reemplaza la valoración de un profesional de la salud, ni prueba de conducción.</p>
         </div>
 
-        <!-- v1.15.0: guía VIDAS, páginas propias en la carpeta guia/ -->
-        <button type="button" id="btn-guia" class="btn-accion btn-ambar">
-          <span class="btn-accion-icono">📖</span>
-          <span>Capacítate acá<br><small>Guía de conducción segura</small></span>
-        </button>
-
         <p>¿Qué tipo de conductor eres?</p>
         <button type="button" id="btn-tipo-recurrente" class="btn-accion btn-verde">
           <span class="btn-accion-icono">🔁</span>
@@ -120,7 +114,14 @@
           <span>Conductor ocasional</span>
         </button>
 
-        <button type="button" id="btn-editar-datos" class="btn-link">← Editar mis datos</button>
+        <!-- v1.15.1: la guía VIDAS (carpeta guia/) va al final, junto a "Editar mis datos" -->
+        <div class="inicio-pie">
+          <button type="button" id="btn-editar-datos" class="btn-link">← Editar mis datos</button>
+          <button type="button" id="btn-guia" class="btn-accion btn-ambar btn-guia">
+            <span class="btn-accion-icono">📖</span>
+            <span>Capacítate acá<small>Guía de conducción<br>segura</small></span>
+          </button>
+        </div>
       </div>
 
     </div>
