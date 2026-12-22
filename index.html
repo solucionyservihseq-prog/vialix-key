@@ -115,13 +115,18 @@
         </button>
 
         <!-- v1.15.1: la guía VIDAS (carpeta guia/) va al final, junto a "Editar mis datos" -->
+        <!-- v1.15.3: "Actualización de datos" sale de Conductor ocasional: es para todos los conductores -->
         <div class="inicio-pie">
-          <button type="button" id="btn-editar-datos" class="btn-link">← Editar mis datos</button>
-          <button type="button" id="btn-guia" class="btn-accion btn-ambar btn-guia">
+          <a id="btn-actualizar-datos" class="btn-accion btn-azul btn-pie" target="_blank" rel="noopener">
+            <span class="btn-accion-icono">🔄</span>
+            <span>Actualización de datos<small>conductor y vehículo</small></span>
+          </a>
+          <button type="button" id="btn-guia" class="btn-accion btn-ambar btn-pie">
             <span class="btn-accion-icono">📖</span>
-            <span>Capacítate acá<small>Guía de conducción<br>segura</small></span>
+            <span>Capacítate acá<small>Guía de conducción segura</small></span>
           </button>
         </div>
+        <button type="button" id="btn-editar-datos" class="btn-link btn-editar-pie">← Editar mis datos</button>
       </div>
 
     </div>
@@ -131,9 +136,8 @@
   <section id="view-ocasional" class="view">
     <div class="card centrado">
       <h1>Conductor ocasional</h1>
-      <p>Elige lo que necesitas. Se abrirá el formulario en una pestaña nueva.</p>
+      <p>Se abrirá el formulario en una pestaña nueva.</p>
       <a id="btn-formulario-ocasional" class="btn-gigante" target="_blank" rel="noopener">📝 Solicitud autorización desplazamiento laboral ocasional</a>
-      <a id="btn-actualizar-datos" class="btn-gigante btn-gigante-azul" target="_blank" rel="noopener">🔄 Actualización de datos conductor y vehículo</a>
       <button type="button" id="btn-volver-tipo" class="btn-link">← Volver</button>
     </div>
   </section>

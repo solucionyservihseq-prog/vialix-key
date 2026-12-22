@@ -763,12 +763,13 @@ body.en-prueba { overflow: hidden; }
 .inicio-prueba .btn-accion { margin: 10px 0 6px; }
 
 /* v1.15.1: pie de la bienvenida, "Editar mis datos" y la guía */
-.inicio-pie { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 14px; }
-.inicio-pie .btn-link { margin: 0; padding: 10px 0; font-size: 0.87rem; white-space: nowrap; }
-.inicio-pie .btn-guia { width: auto; margin: 0; padding: 10px 8px; gap: 6px; font-size: 0.86rem; line-height: 1.2; white-space: nowrap; }
-.btn-guia .btn-accion-icono { font-size: 1.15rem; }
-.btn-guia small { display: block; margin-top: 2px; font-size: 0.66rem; font-weight: 600; }
-@media (max-width: 345px) { .inicio-pie { flex-wrap: wrap; justify-content: center; } }
+/* v1.15.3: dos botones del mismo tamaño y, debajo, "Editar mis datos" */
+.inicio-pie { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.inicio-pie .btn-pie { width: auto; min-height: 0; margin: 0; padding: 10px 8px; gap: 6px; font-family: inherit; font-size: 0.86rem; line-height: 1.2; text-align: left; text-decoration: none; }
+.btn-pie .btn-accion-icono { font-size: 1.15rem; }
+.btn-pie small { display: block; margin-top: 2px; font-size: 0.72rem; font-weight: 600; }
+@media (max-width: 345px) { .inicio-pie { grid-template-columns: 1fr; } }
+.btn-link.btn-editar-pie { margin: 6px 0 0; padding: 10px 0; font-size: 0.87rem; }
 
 /* Evaluación de conocimiento: prohibido consultar */
 .teo-prohibido { background: #FCE4E4; border-left: 5px solid var(--rojo); border-radius: 10px; padding: 12px 14px; margin: 14px 0 10px; color: #7A1F1F; line-height: 1.45; }
