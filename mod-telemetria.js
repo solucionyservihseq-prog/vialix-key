@@ -1,5 +1,5 @@
 /* ============================================================
-   VIALIX KEY v1.8.0 - Prueba práctica híbrida
+   VIALIX v1.8.0 - Prueba práctica híbrida
    ------------------------------------------------------------
    1. Menú de tarjetas: el conductor elige su tipo de vehículo.
    2. Según el perfil del vehículo (TELEMETRIA_CONFIG.VEHICULOS):
@@ -119,7 +119,7 @@ const ModTelemetria = (() => {
         if (!(await Chasis.pedirPermiso())) throw new Error("No se dio permiso para usar los sensores de movimiento. Actívalo en los ajustes del navegador e inténtalo de nuevo.");
         if (montaje() === "bolsillo") {
           boton.textContent = "Activando ubicación…";
-          if (!(await permisoUbicacion())) throw new Error("Activa la ubicación (GPS) y dale permiso a VIALIX KEY: con el celular en el bolsillo la app la necesita para medir frenadas y curvas.");
+          if (!(await permisoUbicacion())) throw new Error("Activa la ubicación (GPS) y dale permiso a VIALIX: con el celular en el bolsillo la app la necesita para medir frenadas y curvas.");
         }
       }
       if (!demo && !(await Pantalla.lista(aviso))) {
@@ -357,7 +357,7 @@ const ModTelemetria = (() => {
 
   function irAEmergencias() {
     cerrarAlerta();
-    abrirEmergencias();   // pantalla EMERGENCIAS VIALES de VIALIX KEY (la medición sigue grabando)
+    abrirEmergencias();   // pantalla EMERGENCIAS VIALES de VIALIX (la medición sigue grabando)
   }
 
   async function detenerB() {

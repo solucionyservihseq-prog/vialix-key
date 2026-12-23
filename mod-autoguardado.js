@@ -1,5 +1,5 @@
 /* ============================================================
-   VIALIX KEY v1.14.0 - Autoguardado de la prueba práctica
+   VIALIX v1.14.0 - Autoguardado de la prueba práctica
    ------------------------------------------------------------
    Antes, el recorrido solo se guardaba al detener la medición: si el
    celular cerraba la app, se perdía y no quedaba rastro del intento.
@@ -226,7 +226,7 @@ const Autoguardado = (() => {
           <h2>⏱ Tu recorrido se cortó</h2>
           <p>${fase === "calibrando" ? "Se cortó mientras se calibraba." : `Alcanzó a grabar <strong>${duracion(seg * 1000)}</strong>.`} Quedó registrado que lo intentaste.${motivo === "segundo_plano" ? " La app quedó en segundo plano o con la pantalla bloqueada, y así no puede medir." : ""}</p>
           <p>Para completarlo, haz uno nuevo de mínimo <strong>${min} minutos</strong>:</p>
-          <ul><li>Deja VIALIX KEY abierta en pantalla, sin cambiar de app.</li>
+          <ul><li>Deja VIALIX abierta en pantalla, sin cambiar de app.</li>
           <li>Guarda el celular sin bloquearlo.</li>
           <li>Quita el ahorro de batería y cierra las demás apps.</li></ul>
           <p class="texto-ayuda">¿Se volvió a cerrar? Escríbenos con el botón Ayuda.</p>

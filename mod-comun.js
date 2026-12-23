@@ -1,10 +1,10 @@
 /* ============================================================
-   VIALIX KEY v1.7.0 - Utilidades comunes de la prueba teórico-práctica
+   VIALIX v1.7.0 - Utilidades comunes de la prueba teórico-práctica
    ------------------------------------------------------------
-   - Datos del conductor (los de VIALIX KEY: state.conductor, etc.).
+   - Datos del conductor (los de VIALIX: state.conductor, etc.).
    - Historial local de resultados (para mostrar el estado de cada parte).
    - Cola de envío al backend de PSICOTEST, con reintento sin conexión.
-   - Bandera "prueba en curso" para que VIALIX KEY no se recargue sola
+   - Bandera "prueba en curso" para que VIALIX no se recargue sola
      en medio de una prueba cuando llega una versión nueva.
    ============================================================ */
 
@@ -42,7 +42,7 @@ const Pantalla = (() => {
   async function problema() {
     let lock = await (pedido || Promise.resolve(null));
     if (lock && lock.released) { pedir(); lock = await pedido; }   // el aviso de permisos pudo soltarla
-    if (lock === undefined) return "Este navegador no puede mantener la pantalla encendida. Abre VIALIX KEY en <strong>Chrome actualizado</strong> (en iPhone, Safari).";
+    if (lock === undefined) return "Este navegador no puede mantener la pantalla encendida. Abre VIALIX en <strong>Chrome actualizado</strong> (en iPhone, Safari).";
     if (lock === null) return "Tu celular no deja mantener la pantalla encendida y puede bloquearse solo. <strong>Quita el ahorro de batería</strong>.";
     try {
       const bat = navigator.getBattery ? await navigator.getBattery() : null;
@@ -140,7 +140,7 @@ const PruebasComun = (() => {
     return { nombre: state.conductor || "", identificacion: state.identificacion || "", placa: state.placa || "" };
   }
 
-  // Mientras haya una prueba o medición en curso, VIALIX KEY no se recarga sola
+  // Mientras haya una prueba o medición en curso, VIALIX no se recarga sola
   function enCurso(valor) {
     window.VIALIX_PRUEBA_EN_CURSO = !!valor;
     if (!valor) Pantalla.soltar();

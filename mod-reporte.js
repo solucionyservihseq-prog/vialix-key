@@ -1,5 +1,5 @@
 /* ============================================================
-   VIALIX KEY v1.13.0 - Reporte individual (PDF)
+   VIALIX v1.13.0 - Reporte individual (PDF)
    ------------------------------------------------------------
    "Reporte individual de la Prueba preventiva de seguridad vial":
    resultado de cada parte, intentos, refuerzos y recomendaciones,
@@ -59,7 +59,7 @@ const Reporte = (() => {
     const codigos = T().PARTES.map((p) => d.ultimos[p] && d.ultimos[p].id).filter(Boolean);
     const pie = (n) => {
       doc.linea(M, doc.ALTO - 40, M + W, doc.ALTO - 40, { color: [210, 216, 213] });
-      doc.texto(M, doc.ALTO - 34, `VIALIX KEY · Reporte generado el ${new Date().toLocaleString("es-CO")} · Códigos de registro: ${codigos.join(" ")}`, { tam: 6.5, color: GRIS });
+      doc.texto(M, doc.ALTO - 34, `VIALIX · Reporte generado el ${new Date().toLocaleString("es-CO")} · Códigos de registro: ${codigos.join(" ")}`, { tam: 6.5, color: GRIS });
       doc.texto(M + W, doc.ALTO - 34, `Página ${n}`, { tam: 7, color: GRIS, alin: "der" });
     };
     let pagina = 1;

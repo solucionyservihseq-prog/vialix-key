@@ -1,5 +1,5 @@
 /* ============================================================
-   VIALIX KEY - Lógica de la aplicación
+   VIALIX - Lógica de la aplicación
    ============================================================ */
 
 const STORAGE_KEYS = {
@@ -290,9 +290,9 @@ function mostrarEstadoUbicacion() {
   const mensajes = {
     ok: "✅ Ubicación activada. ¡Gracias!",
     sin_senal: "✅ Permiso de ubicación activado. La señal del GPS está débil en este momento; se volverá a intentar automáticamente.",
-    denegada: "⛔ Para usar VIALIX KEY debes permitir la ubicación. " + pasosActivarUbicacion(),
+    denegada: "⛔ Para usar VIALIX debes permitir la ubicación. " + pasosActivarUbicacion(),
     apagada: "⛔ La ubicación de tu celular está apagada. Enciéndela (desliza desde arriba y activa \"Ubicación\") y toca \"Reintentar\".",
-    no_soportada: "⛔ Este navegador no permite obtener la ubicación. Abre VIALIX KEY en Chrome (Android) o Safari (iPhone)."
+    no_soportada: "⛔ Este navegador no permite obtener la ubicación. Abre VIALIX en Chrome (Android) o Safari (iPhone)."
   };
   el.textContent = mensajes[state.ubicacion] || "";
   el.className = "estado-ubicacion " + (ubicacionPermitida() ? "estado-ok" : "estado-alerta estado-bloqueo");

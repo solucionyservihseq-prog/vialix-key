@@ -1,5 +1,5 @@
 /* ============================================================
-   VIALIX KEY v1.7.0 - Banco de la evaluación teórica
+   VIALIX v1.7.0 - Banco de la evaluación teórica
    ------------------------------------------------------------
    Mismas 20 preguntas y misma clave de respuestas que el documento
    "Clave_Respuestas_y_Configuracion_USO_INTERNO.docx".
@@ -35,7 +35,7 @@ const TEORICA_TEMAS = {
   },
   "documentos": {
     "nombre": "Documentos e inspección preoperacional",
-    "rec": "Porta siempre licencia de conducción, licencia de tránsito, SOAT y revisión técnico-mecánica vigentes. Haz la inspección preoperacional en VIALIX KEY antes de cada salida y no salgas si hay una falla en frenos, dirección, llantas o luces."
+    "rec": "Porta siempre licencia de conducción, licencia de tránsito, SOAT y revisión técnico-mecánica vigentes. Haz la inspección preoperacional en VIALIX antes de cada salida y no salgas si hay una falla en frenos, dirección, llantas o luces."
   },
   "fatiga": {
     "nombre": "Fatiga y sueño",
@@ -47,7 +47,7 @@ const TEORICA_TEMAS = {
   },
   "emergencias": {
     "nombre": "Actuación en emergencias",
-    "rec": "Ante un accidente: protégete y señaliza la zona, llama al 123 y no muevas a los heridos salvo peligro inminente (fuego, otro choque). Usa el botón EMERGENCIAS VIALES de VIALIX KEY."
+    "rec": "Ante un accidente: protégete y señaliza la zona, llama al 123 y no muevas a los heridos salvo peligro inminente (fuego, otro choque). Usa el botón EMERGENCIAS VIALES de VIALIX."
   }
 };
 
@@ -218,7 +218,7 @@ const TEORICA_PREGUNTAS = [
     ],
     "correcta": "D",
     "retro": "La inspección se hace antes de salir. Si hay una falla crítica (frenos, dirección, llantas, luces), el vehículo no debe salir hasta que se repare.",
-    "ref": "Resolución 40595 de 2022 (PESV) · VIALIX KEY"
+    "ref": "Resolución 40595 de 2022 (PESV) · VIALIX"
   },
   {
     "n": 13,
@@ -287,8 +287,8 @@ const TEORICA_PREGUNTAS = [
       "Protegerse y señalizar la zona, llamar al 123 y no mover a los heridos salvo peligro inminente"
     ],
     "correcta": "D",
-    "retro": "Proteger, avisar y socorrer: señalizar para evitar otro choque, llamar al 123 y no mover a los heridos, porque se pueden agravar sus lesiones. Use el botón EMERGENCIAS VIALES de VIALIX KEY.",
-    "ref": "Protocolo de emergencias · VIALIX KEY"
+    "retro": "Proteger, avisar y socorrer: señalizar para evitar otro choque, llamar al 123 y no mover a los heridos, porque se pueden agravar sus lesiones. Use el botón EMERGENCIAS VIALES de VIALIX.",
+    "ref": "Protocolo de emergencias · VIALIX"
   },
   {
     "n": 18,

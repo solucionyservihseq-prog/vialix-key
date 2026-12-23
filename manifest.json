@@ -1,6 +1,6 @@
 {
-  "name": "VIALIX KEY - El Llavero Salvavidas",
-  "short_name": "VIALIX KEY",
+  "name": "VIALIX - El Llavero Salvavidas",
+  "short_name": "VIALIX",
   "description": "Chequeo preoperacional, enfoque mental, novedades y botón de pánico para conductores.",
   "start_url": "./index.html",
   "scope": "./",

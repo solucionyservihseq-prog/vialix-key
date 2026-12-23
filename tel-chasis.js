@@ -1,5 +1,5 @@
 /* ============================================================
-   VIALIX KEY v1.8.0 - Telemetría del chasis (Perfil B: dos ruedas)
+   VIALIX v1.8.0 - Telemetría del chasis (Perfil B: dos ruedas)
    ------------------------------------------------------------
    El celular va VERTICAL en el soporte del manubrio, con la pantalla
    hacia el conductor y la parte de arriba hacia arriba.
@@ -639,7 +639,7 @@ const Chasis = (() => {
     const moto = vehiculo === "motocicleta";
     const lista = [];
     const bolsillo = m.montaje === "bolsillo";
-    if (bolsillo && m.pct_tiempo_con_gps < C.BOLSILLO.PCT_GPS_MIN) lista.push(`El GPS solo funcionó el ${m.pct_tiempo_con_gps}% del recorrido, así que no se pudieron medir bien las frenadas ni las curvas. Activa la ubicación del celular, deja VIALIX KEY abierta y repite el recorrido.`);
+    if (bolsillo && m.pct_tiempo_con_gps < C.BOLSILLO.PCT_GPS_MIN) lista.push(`El GPS solo funcionó el ${m.pct_tiempo_con_gps}% del recorrido, así que no se pudieron medir bien las frenadas ni las curvas. Activa la ubicación del celular, deja VIALIX abierta y repite el recorrido.`);
     if (m.caidas) lista.push("Se registró una posible caída. Si hubo lesiones o daños, repórtalo de inmediato con el botón EMERGENCIAS VIALES y no continúes hasta revisar el vehículo y tu estado.");
     if (m.impactos) lista.push(`Se registró un golpe fuerte (${m.g_pico_max} g). Revisa llantas, rines y suspensión${bolsillo ? "" : ", y el soporte del celular"}; si fue una caída o choque, repórtalo.`);
     if (m.frenadas_bruscas) lista.push(`${m.frenadas_bruscas} frenada${m.frenadas_bruscas > 1 ? "s" : ""} brusca${m.frenadas_bruscas > 1 ? "s" : ""} (hasta ${m.g_frenada_max} g). Anticipa: aumenta la distancia de seguridad y mira más lejos para frenar de forma progresiva${moto ? ", usando ambos frenos" : ""}.`);

@@ -1,5 +1,5 @@
 /* ============================================================
-   VIALIX KEY v1.12.1 - Términos y condiciones, Política de
+   VIALIX v1.12.1 - Términos y condiciones, Política de
    tratamiento de datos personales y autorizaciones
    ------------------------------------------------------------
    VERSIÓN FINAL para EFICACIA S.A.: textos aprobados por su área de
@@ -94,15 +94,15 @@ const ModLegal = (() => {
       ${incompleto() ? `<p class="legal-borrador">BORRADOR · Documento pendiente de revisión y aprobación jurídica. Los campos "POR COMPLETAR" deben diligenciarse antes de su publicación.</p>`
         : borrador() ? `<p class="legal-borrador">BORRADOR · El área de protección de datos de ${esc(C.EMPRESA || C.RESPONSABLE_NOMBRE)} debe aprobar este documento antes de su uso definitivo.</p>` : ""}
       <h1>${titulo}</h1>
-      <p class="legal-meta">VIALIX KEY · Versión ${esc(C.VERSION)} · Vigente desde: ${esc(C.FECHA_VIGENCIA)}</p>`;
+      <p class="legal-meta">VIALIX · Versión ${esc(C.VERSION)} · Vigente desde: ${esc(C.FECHA_VIGENCIA)}</p>`;
   }
 
   function terminos() {
     return encabezado("Términos y condiciones de uso") + `
       <h2>1. Quiénes somos y aceptación</h2>
-      <p>VIALIX KEY es una aplicación web de gestión de la seguridad vial puesta a disposición por <strong>${esc(C.RESPONSABLE_NOMBRE)}</strong>, NIT ${esc(C.RESPONSABLE_NIT)}, con domicilio en ${esc(C.RESPONSABLE_DIRECCION)} (en adelante, "el Responsable"). Al marcar la casilla de aceptación usted declara que leyó, entendió y acepta estos Términos y la Política de tratamiento de datos personales. Esta aceptación electrónica tiene plena validez conforme a la Ley 527 de 1999. Si no está de acuerdo, no use la aplicación; el botón EMERGENCIAS VIALES permanece disponible en todo caso.</p>
+      <p>VIALIX (antes VIALIX KEY) es una aplicación web de gestión de la seguridad vial puesta a disposición por <strong>${esc(C.RESPONSABLE_NOMBRE)}</strong>, NIT ${esc(C.RESPONSABLE_NIT)}, con domicilio en ${esc(C.RESPONSABLE_DIRECCION)} (en adelante, "el Responsable"). Al marcar la casilla de aceptación usted declara que leyó, entendió y acepta estos Términos y la Política de tratamiento de datos personales. Esta aceptación electrónica tiene plena validez conforme a la Ley 527 de 1999. Si no está de acuerdo, no use la aplicación; el botón EMERGENCIAS VIALES permanece disponible en todo caso.</p>
 
-      <h2>2. Para qué sirve VIALIX KEY</h2>
+      <h2>2. Para qué sirve VIALIX</h2>
       <p>La aplicación apoya el Plan Estratégico de Seguridad Vial (PESV) de su empresa (Resolución 40595 de 2022) con: inspección preoperacional, reporte de novedades, registro de recorridos y riesgos en la ruta, guía y contacto en emergencias viales, micro-formación y la <strong>Prueba preventiva de seguridad vial</strong> (evaluación de conocimiento, pruebas psicomotrices en pantalla y biotelemetría en conducción).</p>
 
       <h2>3. Alcance de los resultados</h2>
@@ -112,7 +112,7 @@ const ModLegal = (() => {
       <p>El Código Nacional de Tránsito (Ley 769 de 2002) prohíbe el uso de dispositivos móviles al conducir, salvo con manos libres. Configure la aplicación y las mediciones con el vehículo detenido en un lugar seguro. Durante la biotelemetría el celular registra los datos solo; no mire ni toque la pantalla mientras conduce. Fije el celular con un soporte firme que no obstruya la visibilidad ni los controles. La aplicación no reemplaza su atención en la vía, las normas de tránsito ni el criterio de su empresa. Las pruebas psicomotrices se realizan sentado y sin conducir.</p>
 
       <h2>5. Emergencias</h2>
-      <p>VIALIX KEY facilita el acceso a líneas de emergencia, pero no es un servicio de atención de emergencias ni garantiza la respuesta de terceros. En caso de accidente llame directamente al 123. Las alertas de posible caída o impacto son estimaciones y pueden fallar u ocurrir sin un evento real.</p>
+      <p>VIALIX facilita el acceso a líneas de emergencia, pero no es un servicio de atención de emergencias ni garantiza la respuesta de terceros. En caso de accidente llame directamente al 123. Las alertas de posible caída o impacto son estimaciones y pueden fallar u ocurrir sin un evento real.</p>
 
       <h2>6. Sus compromisos</h2>
       <ul>
@@ -129,10 +129,10 @@ const ModLegal = (() => {
       <p>La aplicación se ofrece en el estado en que se encuentra y puede presentar interrupciones por mantenimiento, fallas de conectividad o del dispositivo. Cuando no hay conexión, los registros se guardan en el celular y se envían después. En la medida permitida por la ley, el Responsable no responde por daños derivados del uso indebido de la aplicación, de la información falsa suministrada por el usuario o de fallas de terceros (operadores de telefonía, proveedores de internet o del dispositivo).</p>
 
       <h2>9. Propiedad intelectual</h2>
-      <p>El software, diseños, textos, preguntas, logotipos y demás contenidos de VIALIX KEY están protegidos por la Ley 23 de 1982 y la Decisión Andina 351 de 1993, y pertenecen a sus titulares. Se concede una licencia personal, gratuita, no exclusiva e intransferible para usar la aplicación con los fines aquí descritos. No está permitido reproducir, distribuir ni modificar sus contenidos sin autorización previa y escrita.</p>
+      <p>El software, diseños, textos, preguntas, logotipos y demás contenidos de VIALIX están protegidos por la Ley 23 de 1982 y la Decisión Andina 351 de 1993, y pertenecen a sus titulares. Se concede una licencia personal, gratuita, no exclusiva e intransferible para usar la aplicación con los fines aquí descritos. No está permitido reproducir, distribuir ni modificar sus contenidos sin autorización previa y escrita.</p>
 
       <h2>10. Datos personales</h2>
-      <p>El tratamiento de sus datos se rige por la Política de tratamiento de datos personales de VIALIX KEY, que hace parte integral de estos Términos.</p>
+      <p>El tratamiento de sus datos se rige por la Política de tratamiento de datos personales de VIALIX, que hace parte integral de estos Términos.</p>
 
       <h2>11. Cambios a estos Términos</h2>
       <p>El Responsable puede actualizar estos Términos. Cada versión se identifica con un número y una fecha; cuando haya cambios, la aplicación le pedirá aceptarlos de nuevo antes de continuar. Ningún cambio en las finalidades del tratamiento de datos se aplicará sin su autorización.</p>
@@ -146,7 +146,7 @@ const ModLegal = (() => {
 
   function politica() {
     return encabezado("Política de tratamiento de datos personales") + `
-      <p>En cumplimiento del artículo 15 de la Constitución Política, la Ley 1581 de 2012 y el Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015), se informa cómo se tratan los datos personales recolectados por VIALIX KEY.</p>
+      <p>En cumplimiento del artículo 15 de la Constitución Política, la Ley 1581 de 2012 y el Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015), se informa cómo se tratan los datos personales recolectados por VIALIX (antes VIALIX KEY).</p>
 
       <h2>1. Responsable del tratamiento</h2>
       <p><strong>${esc(C.RESPONSABLE_NOMBRE)}</strong> · NIT ${esc(C.RESPONSABLE_NIT)} · ${esc(C.RESPONSABLE_DIRECCION)} · Correo: ${esc(C.CORREO_DATOS)} · Teléfono: ${esc(C.TELEFONO_DATOS)}.</p>

@@ -1,5 +1,5 @@
 /* ============================================================
-   VIALIX KEY v1.13.0 - Módulo de refuerzo
+   VIALIX v1.13.0 - Módulo de refuerzo
    ------------------------------------------------------------
    Solo para quien queda FUERA de la referencia: después del tercer
    intento de una parte sin lograrla, esa parte se bloquea hasta que
@@ -336,7 +336,7 @@ const REFUERZO_EJEMPLOS = {
   distancia_clima: "Empieza a llover y el carro de adelante frena de repente. Usa la regla del poste: cuando él pase un poste, cuenta «mil uno, mil dos, mil tres» (en seco) o hasta «mil seis» (con lluvia) antes de que llegues tú.",
   senales: "Llegas a una esquina con PARE y no viene nadie. Igual debes detenerte por completo, mirar a ambos lados y luego seguir: el PARE obliga a detenerse siempre, no solo a bajar la velocidad.",
   vulnerables: "Un peatón empieza a cruzar por la cebra cuando el semáforo peatonal ya parpadea. Dale prelación y espera a que termine; nunca pases por delante ni por detrás de él.",
-  documentos: "En la inspección preoperacional ves que la luz de freno no prende. No salgas: repórtalo en VIALIX KEY y repárala antes del recorrido. Sin luz de freno, el de atrás no sabe que vas a parar.",
+  documentos: "En la inspección preoperacional ves que la luz de freno no prende. No salgas: repórtalo en VIALIX y repárala antes del recorrido. Sin luz de freno, el de atrás no sabe que vas a parar.",
   fatiga: "Llevas dos horas de recorrido y empiezas a bostezar y a parpadear lento. Subir el volumen o abrir la visera no sirve: detente en un lugar seguro y descansa 15 a 20 minutos antes de seguir.",
   espejos_postura: "Vas a cambiarte al carril izquierdo. El espejo se ve libre, pero una moto puede estar en tu punto ciego. Pon la direccional, gira la cabeza para confirmar y solo entonces cambia de carril.",
   emergencias: "Ves un choque y el motociclista está en el piso. Señaliza para protegerte, llama al 123 y no le quites el casco ni lo muevas, salvo que haya fuego o riesgo de otro choque."
