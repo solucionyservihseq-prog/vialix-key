@@ -8,17 +8,34 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; font-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>VIALIX KEY</title>
-<meta name="theme-color" content="#0B6E4F">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="pruebas.css">
+<link rel="stylesheet" href="diseno.css">
 </head>
 <body>
 
+<!-- v1.16.0: iconos propios (sin archivos externos) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M5 21h14v-1.5A1.5 1.5 0 0 0 17.5 18h-11A1.5 1.5 0 0 0 5 19.5z"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4M2 12h1.5M20.5 12H22"/></symbol>
+  <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-semaforo" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="4"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/></symbol>
+  <symbol id="i-timon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.3 10.5 9.7 11.3M20.7 10.5l-6.4.8M12 14.4V21"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M12 12.5v3l2 1.2"/></symbol>
+  <symbol id="i-actualizar" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L3.5 9.5"/><path d="M3.5 4.5v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4l2.2-2.5"/><path d="M20.5 19.5v-5h-5"/></symbol>
+  <symbol id="i-libro" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3 4.8v13.4c4-.3 7 .2 9 1.8 2-1.6 5-2.1 9-1.8V4.8c-4-.3-7 .2-9 1.7z"/><path d="M12 6.5V20"/></symbol>
+  <symbol id="i-chequeo" viewBox="0 0 24 24"><rect x="4.5" y="4" width="15" height="17.5" rx="2.5"/><rect x="8.5" y="2" width="7" height="4" rx="1.3"/><path d="m8.5 13.5 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-novedad" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.1"/></symbol>
+  <symbol id="i-formacion" viewBox="0 0 24 24"><path d="M12 4.5 1.8 9.5 12 14.5l10.2-5z"/><path d="M6 11.7v4.6c3.4 2.9 8.6 2.9 12 0v-4.6M22.2 9.5v5.5"/></symbol>
+  <symbol id="i-ruta" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></symbol>
+  <symbol id="i-riesgo" viewBox="0 0 24 24"><path d="M10.2 4h3.6L18 20H6z"/><path d="M8.9 9.5h6.2M7.5 14.8h9M3.5 20h17"/></symbol>
+</svg>
+
 <header class="topbar">
-  <div class="topbar-logo">🔑 VIALIX <span>KEY</span></div>
+  <div class="topbar-logo"><img src="icon-192.png" alt=""> <div>VIALIX <span>KEY</span></div></div>
 </header>
 
 <div class="brand-bar">
@@ -33,8 +50,8 @@
   <!-- INICIO: botón de emergencias + validación del conductor -->
   <section id="view-inicio" class="view">
     <button type="button" id="btn-emergencias-viales" class="btn-emergencias-viales">
-      🚨 EMERGENCIAS VIALES
-      <small>(Clic aquí en caso de accidente)</small>
+      <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg></span>
+      <span>EMERGENCIAS VIALES<small>Clic aquí en caso de accidente</small></span>
     </button>
 
     <div class="card">
@@ -91,38 +108,40 @@
 
       <!-- Paso 2: tipo de conductor -->
       <div id="bloque-tipo" class="hidden">
-        <p class="resumen-conductor">Conductor: <strong id="inicio-nombre">--</strong> · Placa: <strong id="inicio-placa">--</strong></p>
+        <div class="resumen-conductor"><span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-persona"></use></svg></span><div class="resumen-datos"><strong id="inicio-nombre">--</strong><small>Placa <strong id="inicio-placa">--</strong></small></div></div>
 
         <!-- v1.13.0: la Prueba preventiva va en la bienvenida, antes del tipo de conductor -->
         <div class="inicio-prueba">
           <p class="etiqueta">Prueba preventiva de seguridad vial</p>
           <p id="tamizaje-estado" class="tamizaje-estado">Verificando tu prueba preventiva…</p>
           <button type="button" id="btn-iniciar-prueba" class="btn-accion btn-morado hidden">
-            <span class="btn-accion-icono">🚦</span>
+            <svg class="icono" aria-hidden="true"><use href="#i-semaforo"></use></svg>
             <span id="tamizaje-boton-texto">Prueba de Biotelemetría en Conducción</span>
           </button>
           <p id="tamizaje-aviso-guia" class="aviso-guia hidden">Esta herramienta genera indicadores orientativos para gestión en seguridad vial. No reemplaza la valoración de un profesional de la salud, ni prueba de conducción.</p>
         </div>
 
-        <p>¿Qué tipo de conductor eres?</p>
-        <button type="button" id="btn-tipo-recurrente" class="btn-accion btn-verde">
-          <span class="btn-accion-icono">🔁</span>
-          <span>Conductor permanente</span>
-        </button>
-        <button type="button" id="btn-tipo-ocasional" class="btn-accion btn-azul">
-          <span class="btn-accion-icono">🕐</span>
-          <span>Conductor ocasional</span>
-        </button>
+        <!-- v1.16.0: mosaicos, cada opción con su propio color -->
+        <h2 class="titulo-seccion">¿Qué tipo de conductor eres?</h2>
+        <div class="mosaicos">
+          <button type="button" id="btn-tipo-recurrente" class="mosaico mosaico-verde">
+            <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-timon"></use></svg></span>
+            <span>Conductor permanente</span>
+          </button>
+          <button type="button" id="btn-tipo-ocasional" class="mosaico mosaico-azul">
+            <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-calendario"></use></svg></span>
+            <span>Conductor ocasional</span>
+          </button>
+        </div>
 
-        <!-- v1.15.1: la guía VIDAS (carpeta guia/) va al final, junto a "Editar mis datos" -->
-        <!-- v1.15.3: "Actualización de datos" sale de Conductor ocasional: es para todos los conductores -->
-        <div class="inicio-pie">
-          <a id="btn-actualizar-datos" class="btn-accion btn-azul btn-pie" target="_blank" rel="noopener">
-            <span class="btn-accion-icono">🔄</span>
+        <h2 class="titulo-seccion">Para todos los conductores</h2>
+        <div class="mosaicos">
+          <a id="btn-actualizar-datos" class="mosaico mosaico-coral" target="_blank" rel="noopener">
+            <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-actualizar"></use></svg></span>
             <span>Actualización de datos<small>conductor y vehículo</small></span>
           </a>
-          <button type="button" id="btn-guia" class="btn-accion btn-ambar btn-pie">
-            <span class="btn-accion-icono">📖</span>
+          <button type="button" id="btn-guia" class="mosaico mosaico-amarillo">
+            <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-libro"></use></svg></span>
             <span>Capacítate acá<small>Guía de conducción segura</small></span>
           </button>
         </div>
@@ -132,13 +151,38 @@
     </div>
   </section>
 
-  <!-- Conductor ocasional: solo formulario -->
+  <!-- Conductor ocasional. v1.16.0: además del formulario, tiene chequeo y registro de recorrido
+       ("Volver" regresa a este menú) -->
   <section id="view-ocasional" class="view">
-    <div class="card centrado">
+    <div class="card home-card">
       <h1>Conductor ocasional</h1>
-      <p>Se abrirá el formulario en una pestaña nueva.</p>
-      <a id="btn-formulario-ocasional" class="btn-gigante" target="_blank" rel="noopener">📝 Solicitud autorización desplazamiento laboral ocasional</a>
-      <button type="button" id="btn-volver-tipo" class="btn-link">← Volver</button>
+      <div class="home-datos">
+        <div class="ancho"><p class="etiqueta">Conductor</p><p class="valor" id="ocasional-conductor">--</p></div>
+        <div><p class="etiqueta">Identificación</p><p class="valor" id="ocasional-identificacion">--</p></div>
+        <div><p class="etiqueta">Placa</p><p class="valor" id="ocasional-placa">--</p></div>
+      </div>
+      <button type="button" id="btn-volver-tipo" class="btn-secundario btn-volver-bienvenida">← Volver al inicio</button>
+    </div>
+
+    <h2 class="titulo-seccion">¿Qué necesitas hacer?</h2>
+    <div class="mosaicos">
+      <a id="btn-formulario-ocasional" class="mosaico mosaico-azul" target="_blank" rel="noopener">
+        <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-calendario"></use></svg></span>
+        <span>Solicitud autorización<small>desplazamiento laboral ocasional</small></span>
+      </a>
+      <button type="button" id="btn-ocasional-chequeo" class="mosaico mosaico-verde">
+        <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-chequeo"></use></svg></span>
+        <span>Iniciar chequeo preoperacional</span>
+      </button>
+      <button type="button" id="btn-ocasional-recorrido" class="mosaico mosaico-coral">
+        <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-ruta"></use></svg></span>
+        <span>Registro de recorrido</span>
+      </button>
+    </div>
+
+    <div class="cola-info">
+      <span id="cola-badge-ocasional" class="hidden">0</span>
+      <span>registros pendientes por sincronizar</span>
     </div>
   </section>
 
@@ -557,39 +601,37 @@
   <!-- Home -->
   <section id="view-home" class="view">
     <div class="card home-card">
-      <p class="etiqueta">Grupo empresarial</p>
-      <p class="valor" id="home-cliente">--</p>
-      <p class="etiqueta">Conductor</p>
-      <p class="valor" id="home-conductor">--</p>
-      <p class="etiqueta">Identificación</p>
-      <p class="valor" id="home-identificacion">--</p>
-      <p class="etiqueta">Placa</p>
-      <p class="valor" id="home-placa">--</p>
+      <div class="home-datos">
+        <div class="ancho"><p class="etiqueta">Conductor</p><p class="valor" id="home-conductor">--</p></div>
+        <div><p class="etiqueta">Identificación</p><p class="valor" id="home-identificacion">--</p></div>
+        <div><p class="etiqueta">Placa</p><p class="valor" id="home-placa">--</p></div>
+        <div class="ancho"><p class="etiqueta">Grupo empresarial</p><p class="valor" id="home-cliente">--</p></div>
+      </div>
       <!-- v1.15.2: botón visible para volver a la bienvenida (antes "Cambiar mis datos", que borraba los datos) -->
       <button type="button" id="btn-volver-bienvenida" class="btn-secundario btn-volver-bienvenida">← Volver al inicio</button>
       <p class="legal-enlaces"><a href="#" data-legal="terminos">Términos y condiciones</a> · <a href="#" data-legal="politica">Política de datos personales</a></p>
     </div>
 
-    <button type="button" id="btn-iniciar-chequeo" class="btn-accion btn-verde">
-      <span class="btn-accion-icono">✅</span>
-      <span>Iniciar chequeo preoperacional</span>
-    </button>
-
-    <button type="button" id="btn-reportar-novedad" class="btn-accion btn-ambar">
-      <span class="btn-accion-icono">🛠️</span>
-      <span>Reportar una novedad</span>
-    </button>
-
-    <button type="button" id="btn-formacion" class="btn-accion btn-azul">
-      <span class="btn-accion-icono">🎓</span>
-      <span>Micro-formación en seguridad vial</span>
-    </button>
-
-    <!-- v1.15.2: naranja, para no confundirlo con el botón morado de la Prueba preventiva -->
-    <button type="button" id="btn-recorrido" class="btn-accion btn-naranja">
-      <span class="btn-accion-icono">🛣️</span>
-      <span>Registro de recorrido</span>
-    </button>
+    <h2 class="titulo-seccion">¿Qué necesitas hacer?</h2>
+    <p id="home-estado" class="recorrido-estado hidden" role="status"></p>
+    <div class="mosaicos">
+      <button type="button" id="btn-iniciar-chequeo" class="mosaico mosaico-verde">
+        <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-chequeo"></use></svg></span>
+        <span>Iniciar chequeo preoperacional</span>
+      </button>
+      <button type="button" id="btn-reportar-novedad" class="mosaico mosaico-amarillo">
+        <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-novedad"></use></svg></span>
+        <span>Reportar una novedad</span>
+      </button>
+      <button type="button" id="btn-formacion" class="mosaico mosaico-azul">
+        <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-formacion"></use></svg></span>
+        <span>Micro-formación en seguridad vial</span>
+      </button>
+      <button type="button" id="btn-riesgo-permanente" class="mosaico mosaico-coral">
+        <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-riesgo"></use></svg></span>
+        <span>Riesgo en Ruta</span>
+      </button>
+    </div>
 
     <div id="cola-badge-cont" class="cola-info">
       <span id="cola-badge" class="hidden">0</span>

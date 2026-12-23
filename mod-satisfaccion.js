@@ -78,7 +78,7 @@ const Satisfaccion = (() => {
       calificacion: elegido.valor,
       calificacion_texto: elegido.texto,
       comentario: $("#satisf-comentario").value.trim().slice(0, 500),
-      version_app: "1.15.3",
+      version_app: "1.16.0",
       dentro_referencia: true,
       recomendaciones: ""
     };

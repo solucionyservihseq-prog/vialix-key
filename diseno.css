@@ -1,0 +1,80 @@
+/* VIALIX KEY v1.16.0 · Capa de diseño. Se carga de última y no cambia el funcionamiento:
+   para volver al aspecto anterior basta con publicar de nuevo la v1.15.3. */
+:root {
+  --gris-bg: #F6F9F7;
+  --gris-claro: #E3EAE6;
+  --gris-texto: #24322C;
+  --radio: 16px;
+  --sombra: 0 1px 2px rgba(8, 84, 59, 0.06), 0 6px 18px rgba(8, 84, 59, 0.07);
+}
+
+body, button, input, select, textarea { font-family: "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; }
+body { background: var(--gris-bg); -webkit-font-smoothing: antialiased; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--dorado); outline-offset: 2px; }
+.icono { width: 24px; height: 24px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Encabezado */
+.topbar { background: var(--blanco); color: var(--verde-oscuro); padding: 10px 16px; justify-content: center; box-shadow: 0 1px 0 var(--gris-claro); }
+.topbar-logo { display: flex; align-items: center; gap: 8px; font-size: 1.12rem; letter-spacing: 0.4px; }
+.topbar-logo img { width: 30px; height: 30px; border-radius: 9px; }
+.topbar-logo span { color: #B98900; }
+.brand-logo-arl { height: 89px; margin: -27px 0; }
+.brand-bar { padding: 10px 16px 12px; gap: 8px 14px; border-bottom: 1px solid var(--gris-claro); }
+
+/* Tarjetas, títulos y campos */
+.card { border-radius: 20px; padding: 20px; box-shadow: var(--sombra); }
+h1 { font-size: 1.28rem; letter-spacing: -0.2px; }
+.titulo-seccion { margin: 22px 0 12px; padding-left: 10px; border-left: 3px solid #2FB58A; color: var(--gris-texto); font-size: 0.98rem; font-weight: 700; line-height: 1.3; }
+.campo input, .campo select, .campo textarea, #input-conductor { border-color: #CFDAD4; border-radius: 12px; background: #FCFDFC; }
+.btn-primario, .btn-secundario { border-radius: 14px; }
+.btn-accion { border-radius: 16px; }
+.categoria-item { box-shadow: var(--sombra); }
+
+/* Emergencias: sigue siendo lo más visible de la pantalla */
+.btn-emergencias-viales { display: flex; align-items: center; gap: 14px; min-height: 88px; padding: 16px 18px; border-radius: 20px; background: linear-gradient(135deg, #DC4A4A, #BE2F2F); box-shadow: 0 8px 20px rgba(190, 47, 47, 0.28); font-size: 1.28rem; font-weight: 800; text-align: left; letter-spacing: 0.2px; }
+.btn-emergencias-viales small { margin-top: 3px; font-size: 0.88rem; font-weight: 600; letter-spacing: 0; }
+.btn-emergencias-viales .icono-circulo { width: 52px; height: 52px; background: rgba(255, 255, 255, 0.18); }
+.btn-emergencias-viales .icono { width: 28px; height: 28px; }
+.icono-circulo { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; }
+
+/* Datos del conductor en la bienvenida */
+#bloque-tipo .resumen-conductor { display: flex; align-items: center; gap: 12px; margin: 12px 0 16px; padding: 0; background: none; line-height: 1.3; }
+#bloque-tipo .resumen-conductor .icono-circulo { background: #E4F3EB; color: var(--verde); }
+#bloque-tipo .resumen-datos { min-width: 0; overflow-wrap: anywhere; font-size: 0.95rem; color: var(--gris-texto); }
+#bloque-tipo .resumen-datos small { display: block; margin-top: 2px; font-size: 0.82rem; color: #5D6C65; }
+
+/* Prueba preventiva: el morado se reserva para este botón */
+.inicio-prueba { border-radius: 18px; }
+.inicio-prueba .aviso-guia { margin-top: 10px; }
+.inicio-prueba .icono { width: 32px; height: 32px; }
+.inicio-prueba .btn-morado { background: linear-gradient(135deg, #7657B0, #5B3F92); box-shadow: 0 6px 16px rgba(91, 63, 146, 0.25); }
+
+/* Mosaicos: un color distinto para cada opción */
+.mosaicos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mosaico { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px; min-height: 124px; padding: 14px; border: none; border-radius: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.06); font-size: 0.98rem; font-weight: 700; line-height: 1.22; text-align: left; text-decoration: none; cursor: pointer; transition: transform 0.12s ease; }
+/* Con un número impar de opciones, la última ocupa todo el ancho */
+.mosaicos > .mosaico:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; min-height: 84px; }
+.mosaico:active { transform: scale(0.98); }
+.mosaico .icono-circulo { background: rgba(255, 255, 255, 0.72); }
+.mosaico small { display: block; margin-top: 3px; font-size: 0.78rem; font-weight: 500; }
+.mosaico-verde { background: linear-gradient(160deg, #D6F2E1, #A5DDBE); color: #064E38; }
+.mosaico-azul { background: linear-gradient(160deg, #DCEBFB, #A9CDF2); color: #123F6D; }
+.mosaico-coral { background: linear-gradient(160deg, #FFE3D6, #FFB899); color: #7C2C0C; }
+.mosaico-amarillo { background: linear-gradient(160deg, #FFF3C4, #FFD75E); color: #5E4300; }
+.btn-link.btn-editar-pie { margin: 14px auto 0; padding: 8px; }
+
+/* Menú del conductor permanente */
+.home-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.home-datos .ancho { grid-column: 1 / -1; }
+.home-datos .valor { margin: 2px 0 0; font-size: 1.02rem; font-weight: 700; overflow-wrap: anywhere; }
+.home-card .btn-volver-bienvenida { margin-top: 16px; border-width: 1.5px; }
+#cola-badge.hidden + span, #cola-badge-ocasional.hidden + span { display: none; }
+#cola-badge-ocasional { background: var(--rojo); color: white; border-radius: 50%; padding: 2px 8px; font-weight: 700; margin-right: 6px; }
+#view-ocasional h1 { margin: 0 0 14px; }
+
+/* Botones grandes: Prueba preventiva y Conductor ocasional */
+.btn-gigante { width: 100%; padding: 20px 16px; border: none; border-radius: 16px; font-size: 1.1rem; font-weight: 700; line-height: 1.3; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+
+@media (max-width: 345px) { .mosaico { min-height: 112px; padding: 12px; font-size: 0.9rem; } .btn-emergencias-viales { font-size: 1.1rem; } }
+@media (prefers-reduced-motion: reduce) { .mosaico, .view.active { transition: none; animation: none; } }

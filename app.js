@@ -146,14 +146,11 @@ async function reintentarCola() {
 
 function actualizarBadgeCola() {
   const queue = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || "[]");
-  const badge = $("#cola-badge");
-  if (!badge) return;
-  if (queue.length > 0) {
-    badge.textContent = queue.length;
-    badge.classList.remove("hidden");
-  } else {
-    badge.classList.add("hidden");
-  }
+  // v1.16.0: el aviso está en los dos menús (permanente y ocasional)
+  $all("#cola-badge, #cola-badge-ocasional").forEach((badge) => {
+    if (queue.length > 0) badge.textContent = queue.length;
+    badge.classList.toggle("hidden", queue.length === 0);
+  });
 }
 
 /* ---------- Emergencias (primera pantalla) ---------- */
@@ -414,8 +411,30 @@ async function guardarDatos() {
 }
 
 function elegirTipo(tipo) {
-  if (tipo === "ocasional") showView("view-ocasional");
+  menuActual = tipo;
+  volverAlMenu();
+}
+
+// v1.16.0: el chequeo se abre desde los dos menús, la novedad y el riesgo en ruta desde permanente, y el recorrido desde ocasional;
+// al terminar o volver se regresa al menú por el que se entró.
+let menuActual = "permanente";
+
+function volverAlMenu() {
+  if (menuActual === "ocasional") irAOcasional();
   else irAHome();
+}
+
+function irAOcasional() {
+  $("#ocasional-conductor").textContent = state.conductor;
+  $("#ocasional-identificacion").textContent = state.identificacion;
+  $("#ocasional-placa").textContent = state.placa;
+  actualizarBadgeCola();
+  showView("view-ocasional");
+}
+
+function abrirNovedad() {
+  $("#novedad-placa").value = state.placa || "";
+  showView("view-novedad");
 }
 
 // Tamizaje preventivo (v1.7.0+): las tres partes están dentro de la app
@@ -478,6 +497,7 @@ function irAHome() {
   $("#home-placa").textContent = state.placa;
   $("#home-cliente").textContent = VIALIX_CONFIG.NOMBRE_CLIENTE;
   actualizarBadgeCola();
+  $("#home-estado").classList.add("hidden");
   showView("view-home");
 }
 
@@ -634,7 +654,14 @@ function irARiesgoRuta() {
   nivelRiesgoSeleccionado = null;
   $all(".btn-nivel-riesgo").forEach((b) => b.classList.remove("seleccionado"));
   $("#btn-enviar-riesgo").disabled = true;
+  $("#btn-cancelar-riesgo").textContent = menuActual === "ocasional" ? "← Volver al recorrido" : "← Volver al inicio";
   showView("view-riesgo-ruta");
+}
+
+// v1.16.0: el permanente abre "Riesgo en Ruta" desde su menú; el ocasional, desde el recorrido
+function volverDeRiesgo() {
+  if (menuActual === "ocasional") showView("view-recorrido");
+  else irAHome();
 }
 
 function elegirNivelRiesgo(boton) {
@@ -671,10 +698,10 @@ async function enviarRiesgoRuta() {
   boton.disabled = false;
   boton.textContent = "Guardar riesgo";
 
-  const estado = $("#recorrido-estado");
+  volverDeRiesgo();
+  const estado = $(menuActual === "ocasional" ? "#recorrido-estado" : "#home-estado");
   estado.textContent = `Riesgo "${payload.tipo_riesgo}" (${payload.nivel}) registrado${resultado.offline ? " — pendiente por sincronizar" : ""}.`;
   estado.classList.remove("hidden");
-  showView("view-recorrido");
 }
 
 async function registrarRecorrido(tipo, boton) {
@@ -762,7 +789,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#btn-hay-heridos").addEventListener("click", () => mostrarGuiaEmergencia(true));
   $("#btn-no-heridos").addEventListener("click", () => mostrarGuiaEmergencia(false));
 
-  // Validación del conductor: ocasional -> formulario, permanente -> menú
+  // Validación del conductor: cada tipo abre su propio menú
   $("#btn-guardar-datos").addEventListener("click", guardarDatos);
   $("#btn-activar-ubicacion").addEventListener("click", activarUbicacion);
   $("#btn-editar-datos").addEventListener("click", () => { precargarDatos(); mostrarBloqueInicio("datos"); });
@@ -787,27 +814,28 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#btn-iniciar-chequeo").addEventListener("click", iniciarEnfoqueMental);
   $("#btn-saltar-enfoque").addEventListener("click", saltarEnfoqueMental);
 
-  $("#btn-volver-home-categorias").addEventListener("click", irAHome);
+  $("#btn-volver-home-categorias").addEventListener("click", volverAlMenu);
 
-  $("#btn-reportar-novedad").addEventListener("click", () => {
-    $("#novedad-placa").value = state.placa || "";
-    showView("view-novedad");
-  });
+  $("#btn-reportar-novedad").addEventListener("click", abrirNovedad);
   $("#btn-enviar-novedad").addEventListener("click", enviarNovedadLibre);
-  $("#btn-cancelar-novedad").addEventListener("click", irAHome);
-  $("#btn-volver-home-novedad").addEventListener("click", irAHome);
+  $("#btn-cancelar-novedad").addEventListener("click", volverAlMenu);
+  $("#btn-volver-home-novedad").addEventListener("click", volverAlMenu);
 
   $("#btn-formacion").addEventListener("click", abrirFormacion);
   $("#btn-confirmar-formacion").addEventListener("click", confirmarFormacion);
 
-  $("#btn-recorrido").addEventListener("click", irARecorrido);
-  $("#btn-volver-home-recorrido").addEventListener("click", irAHome);
+  $("#btn-volver-home-recorrido").addEventListener("click", volverAlMenu);
   $("#btn-recorrido-inicio").addEventListener("click", (e) => registrarRecorrido("inicio", e.currentTarget));
   $("#btn-recorrido-gestion").addEventListener("click", (e) => registrarRecorrido("gestion", e.currentTarget));
   $("#btn-recorrido-fin").addEventListener("click", (e) => registrarRecorrido("fin", e.currentTarget));
 
+  // v1.16.0: el chequeo está en los dos menús; el recorrido, solo en el del conductor ocasional
+  $("#btn-ocasional-chequeo").addEventListener("click", iniciarEnfoqueMental);
+  $("#btn-ocasional-recorrido").addEventListener("click", irARecorrido);
+
   $("#btn-riesgo-ruta").addEventListener("click", irARiesgoRuta);
-  $("#btn-cancelar-riesgo").addEventListener("click", () => showView("view-recorrido"));
+  $("#btn-cancelar-riesgo").addEventListener("click", volverDeRiesgo);
+  $("#btn-riesgo-permanente").addEventListener("click", irARiesgoRuta);
   $all(".btn-nivel-riesgo").forEach((b) => b.addEventListener("click", () => elegirNivelRiesgo(b)));
   $("#btn-enviar-riesgo").addEventListener("click", enviarRiesgoRuta);
 
