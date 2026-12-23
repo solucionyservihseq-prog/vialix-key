@@ -32,16 +32,22 @@
   <symbol id="i-formacion" viewBox="0 0 24 24"><path d="M12 4.5 1.8 9.5 12 14.5l10.2-5z"/><path d="M6 11.7v4.6c3.4 2.9 8.6 2.9 12 0v-4.6M22.2 9.5v5.5"/></symbol>
   <symbol id="i-ruta" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></symbol>
   <symbol id="i-riesgo" viewBox="0 0 24 24"><path d="M10.2 4h3.6L18 20H6z"/><path d="M8.9 9.5h6.2M7.5 14.8h9M3.5 20h17"/></symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 9.8V20h4.300v-5.500h3.400V20H18V9.800"/></symbol>
+  <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M3.500 20.500l1.300-4.300A8.700 8.700 0 1 1 8 19.300z"/><path d="M9.200 8.200c-.9.600-.9 1.900 0 3.400 1.100 1.900 2.700 3.200 4.400 3.700 1.100.3 1.900-.2 2.200-1.100l-2-1.100-.9.900c-1.100-.5-2-1.400-2.500-2.500l.8-.9z"/></symbol>
+  <symbol id="i-heridos" viewBox="0 0 24 24"><circle cx="9.500" cy="7" r="3.500"/><path d="M3 20.500a6.500 6.500 0 0 1 11-4.700"/><path d="M18.500 13.500v6M15.500 16.500h6"/></symbol>
+  <symbol id="i-latas" viewBox="0 0 24 24"><path d="M5 13.500 6.700 9A2 2 0 0 1 8.600 7.700h6.800A2 2 0 0 1 17.300 9l1.700 4.500"/><path d="M4 13.500h16v5H4z"/><path d="M6 18.500v2M18 18.500v2M7.500 16h1.500M15 16h1.500"/><path d="M12 4.800V2.500M7 5.500 5.700 3.700M17 5.500l1.300-1.800"/></symbol>
+  <symbol id="i-ambulancia" viewBox="0 0 24 24"><path d="M2.500 6.500h11.500v11H2.500z"/><path d="M14 10h4l3.500 3.700v3.800H14"/><circle cx="7" cy="18" r="1.900"/><circle cx="17.500" cy="18" r="1.900"/><path d="M8.200 9v5M5.700 11.500h5"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 2.800 4.500 5.500v6c0 4.700 3.200 8 7.500 9.700 4.300-1.700 7.500-5 7.500-9.700v-6z"/><path d="m8.700 11.800 2.400 2.400 4.300-4.600"/></symbol>
+  <symbol id="i-telefono" viewBox="0 0 24 24"><path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></symbol>
 </svg>
 
 <header class="topbar">
   <div class="topbar-logo"><img src="icon-192.png" alt=""> <div>VIALIX <span>KEY</span></div></div>
+  <!-- v1.18.0: ARL Bolívar arriba a la derecha (el archivo trae margen: se recorta con CSS) -->
+  <span class="topbar-arl"><img src="logo-arl-bolivar.png" alt="Seguros Bolívar ARL"></span>
 </header>
 
 <div class="brand-bar">
-  <img src="logo-vialix.png" alt="VIALIX - Inteligencia vial corporativa" class="brand-logo">
-  <span class="brand-separador"></span>
-  <img src="logo-arl-bolivar.png" alt="Seguros Bolívar ARL" class="brand-logo brand-logo-arl">
   <img src="logo-eficacia-extras.png" alt="Eficacia | Extras" class="brand-logo-cliente">
 </div>
 
@@ -49,13 +55,19 @@
 
   <!-- INICIO: botón de emergencias + validación del conductor -->
   <section id="view-inicio" class="view">
-    <button type="button" id="btn-emergencias-viales" class="btn-emergencias-viales">
-      <span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg></span>
-      <span>EMERGENCIAS VIALES<small>Clic aquí en caso de accidente</small></span>
-    </button>
-
     <div class="card">
-      <h1>Bienvenido a VIALIX KEY</h1>
+      <!-- v1.18.0: bienvenida con el índice de cumplimiento al lado -->
+      <div class="bienvenida">
+        <div class="bienvenida-texto">
+          <h1>Bienvenido a VIALIX KEY</h1>
+          <div id="inicio-resumen" class="resumen-conductor hidden"><span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-persona"></use></svg></span><div class="resumen-datos"><strong id="inicio-nombre">--</strong><small>Placa <strong id="inicio-placa">--</strong></small></div></div>
+        </div>
+        <div id="inicio-indice" class="indice hidden">
+          <p class="indice-titulo">Tu índice de cumplimiento</p>
+          <div id="indice-aro" class="indice-aro" role="img" aria-label="Verificando tu avance"></div>
+          <p id="indice-detalle" class="indice-detalle">Verificando…</p>
+        </div>
+      </div>
 
       <!-- Paso 1: datos del conductor y permiso de ubicación -->
       <div id="bloque-datos">
@@ -108,8 +120,6 @@
 
       <!-- Paso 2: tipo de conductor -->
       <div id="bloque-tipo" class="hidden">
-        <div class="resumen-conductor"><span class="icono-circulo"><svg class="icono" aria-hidden="true"><use href="#i-persona"></use></svg></span><div class="resumen-datos"><strong id="inicio-nombre">--</strong><small>Placa <strong id="inicio-placa">--</strong></small></div></div>
-
         <!-- v1.13.0: la Prueba preventiva va en la bienvenida, antes del tipo de conductor -->
         <div class="inicio-prueba">
           <p class="etiqueta">Prueba preventiva de seguridad vial</p>
@@ -145,7 +155,6 @@
             <span>Capacítate acá<small>Guía de conducción segura</small></span>
           </button>
         </div>
-        <button type="button" id="btn-editar-datos" class="btn-link btn-editar-pie">← Editar mis datos</button>
       </div>
 
     </div>
@@ -793,19 +802,18 @@
 </main>
 
 <!-- EMERGENCIAS VIALES: superposición a pantalla completa, oculta por defecto -->
-<div id="modal-emergencia" class="modal-emergencia" role="dialog" aria-modal="true" aria-label="Emergencias viales">
-  <div class="modal-emergencia-contenido">
-    <button type="button" id="btn-cerrar-emergencia-x" class="btn-cerrar-x" aria-label="Cerrar">✕</button>
-    <div class="emergencia-titulo">
-      <span class="emergencia-icono">🚨</span>
-      <h1>EMERGENCIAS</h1>
-      <p>¿Tuviste un choque o presenciaste uno? Sigue esta guía.</p>
+<div id="modal-emergencia" class="modal-emergencia" role="dialog" aria-modal="true" aria-labelledby="emergencia-titulo">
+  <div class="emergencia-hoja">
+    <div class="emergencia-cabecera">
+      <h1 id="emergencia-titulo">Tranquilo, vamos a ayudarte</h1>
+      <button type="button" id="btn-cerrar-emergencia-x" class="emergencia-cerrar" aria-label="Cerrar">✕</button>
     </div>
+    <p class="emergencia-intro">Elige el tipo de emergencia y la línea de atención.</p>
 
-    <p class="emergencia-pregunta">¿Hay personas heridas?</p>
+    <p class="emergencia-seccion emergencia-seccion-tipo"><span>¿Qué pasó?</span></p>
     <div class="emergencia-opciones">
-      <button type="button" id="btn-hay-heridos" class="btn-heridos btn-heridos-si">SÍ, hay heridos</button>
-      <button type="button" id="btn-no-heridos" class="btn-heridos btn-heridos-no">NO, solo latas</button>
+      <button type="button" id="btn-hay-heridos" class="emergencia-tipo" aria-pressed="false"><span class="emergencia-circulo"><svg class="icono" aria-hidden="true"><use href="#i-heridos"></use></svg></span>Hay heridos</button>
+      <button type="button" id="btn-no-heridos" class="emergencia-tipo" aria-pressed="false"><span class="emergencia-circulo"><svg class="icono" aria-hidden="true"><use href="#i-latas"></use></svg></span>Solo latas</button>
     </div>
 
     <div id="guia-heridos" class="guia guia-rojo hidden">
@@ -828,11 +836,10 @@
       </ul>
     </div>
 
-    <p class="emergencia-subtitulo">Llamada rápida (un toque)</p>
+    <p class="emergencia-seccion emergencia-seccion-lineas"><span>Líneas de atención</span></p>
     <div id="emergencia-llamadas" class="llamadas"></div>
 
     <a id="btn-siniestro-form" class="btn-gigante btn-gigante-naranja" target="_blank" rel="noopener">📝 Ya estoy a salvo: diligenciar reporte de siniestro</a>
-    <button type="button" id="btn-volver-emergencia" class="btn-volver-emergencia">← Volver al inicio</button>
   </div>
 </div>
 
@@ -870,18 +877,23 @@
   </div>
 </div>
 
-<!-- v1.13.0: ayuda por WhatsApp (se oculta durante las pruebas y mediciones) -->
-<div id="ayuda-wsp" class="ayuda-wsp">
-  <div id="ayuda-burbuja" class="ayuda-burbuja hidden">
-    <button type="button" id="btn-ayuda-cerrar" class="ayuda-cerrar" aria-label="Cerrar">✕</button>
-    <strong>¿Necesitas ayuda?</strong>
-    <span>Escríbenos por WhatsApp</span>
+<!-- v1.18.0: barra fija (Inicio · Emergencias · Ayuda). Se oculta durante las pruebas y mediciones -->
+<nav id="barra" class="barra" aria-label="Opciones principales">
+  <div class="barra-fila">
+    <button type="button" id="btn-barra-inicio" class="barra-opcion">
+      <svg class="icono" aria-hidden="true"><use href="#i-casa"></use></svg>
+      <span>Inicio</span>
+      <small id="barra-inicio-nota" class="hidden">Editar mis datos</small>
+    </button>
+    <span class="barra-centro" aria-hidden="true">Emergencias viales</span>
+    <a id="btn-ayuda-wsp" class="barra-opcion" target="_blank" rel="noopener" aria-label="Ayuda por WhatsApp">
+      <svg class="icono" aria-hidden="true"><use href="#i-whatsapp"></use></svg>
+      <span>Ayuda</span>
+      <small>WhatsApp</small>
+    </a>
   </div>
-  <a id="btn-ayuda-wsp" class="ayuda-boton" target="_blank" rel="noopener" aria-label="Ayuda por WhatsApp">
-    <span aria-hidden="true">💬</span>
-    <small>Ayuda</small>
-  </a>
-</div>
+</nav>
+<button type="button" id="btn-emergencias-viales" class="barra-emergencia" aria-label="Emergencias viales" aria-expanded="false" aria-controls="modal-emergencia"><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg></button>
 
 <!-- Área de las pruebas psicomotrices a pantalla completa -->
 <div id="pt-arena" class="arena hidden">

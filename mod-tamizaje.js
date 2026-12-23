@@ -80,6 +80,18 @@ const Tamizaje = (() => {
     return { clase: "pendiente", texto: `Tu prueba está incompleta. Te falta: ${nombres(e.pendientes)}.${nota}`, boton: "Prueba de Biotelemetría en Conducción" };
   }
 
+  // v1.18.0: índice de cumplimiento = pruebas completadas y vigentes / total de pruebas.
+  // Mide avance, no resultados: una prueba presentada cuenta aunque necesite refuerzo.
+  function pintarIndice(e) {
+    const total = T().PARTES.length;
+    const hechas = e ? total - e.pendientes.length : 0;
+    const pct = Math.round((hechas / total) * 100);
+    $("#indice-aro").innerHTML = `<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="17.5"/>${hechas ? `<circle cx="21" cy="21" r="17.5" pathLength="100" class="hecho${hechas === total ? " completo" : ""}" stroke-dasharray="${pct} 100" transform="rotate(-90 21 21)"/>` : ""}</svg><strong>${e ? `${pct}%` : "…"}</strong>`;
+    const detalle = e ? `${hechas} de ${total} pruebas` : "Verificando…";
+    $("#indice-aro").setAttribute("aria-label", e ? `${pct}%: ${detalle} de conducción completadas` : "Verificando tu avance");
+    $("#indice-detalle").textContent = e && hechas === total ? "¡Completaste todo!" : detalle;
+  }
+
   // Bloque de la pantalla de bienvenida
   async function pintarInicio() {
     const id = state.identificacion;
@@ -91,8 +103,10 @@ const Tamizaje = (() => {
     caja.textContent = "Verificando tu prueba preventiva…";
     boton.classList.add("hidden");
     $("#tamizaje-aviso-guia").classList.add("hidden");
+    pintarIndice(null);
     const e = await estado(id);
     if (n !== consultaActual) return;   // el conductor cambió de datos mientras tanto
+    pintarIndice(e);
     const t = textoEstado(e);
     caja.className = `tamizaje-estado ${t.clase}`;
     caja.textContent = t.texto;

@@ -36,6 +36,7 @@ function showView(id) {
   $(`#${id}`).classList.add("active");
   window.scrollTo(0, 0);
   if (typeof Ayuda !== "undefined") Ayuda.alCambiarVista(id);
+  actualizarNotaInicio();
 }
 
 function nowISO() {
@@ -180,6 +181,13 @@ function registrarAlertaEmergencia(linea) {
   reintentarCola();
 }
 
+// v1.18.0: iconos propios para las líneas de config.js; si se pone otro emoji, se muestra tal cual
+const ICONOS_LINEA = { "🚑": "i-ambulancia", "🛡️": "i-escudo", "📞": "i-telefono", "💬": "i-whatsapp" };
+function iconoLinea(icono) {
+  const propio = ICONOS_LINEA[icono || "📞"];
+  return propio ? `<svg class="icono" aria-hidden="true"><use href="#${propio}"></use></svg>` : escHTML(icono);
+}
+
 function renderLlamadas(idContenedor) {
   const cont = $(idContenedor);
   cont.innerHTML = "";
@@ -193,7 +201,7 @@ function renderLlamadas(idContenedor) {
     }
     a.addEventListener("click", () => registrarAlertaEmergencia(linea));
     a.innerHTML = `
-      <span class="llamada-icono">${escHTML(linea.icono || "📞")}</span>
+      <span class="llamada-icono">${iconoLinea(linea.icono)}</span>
       <span class="llamada-texto">
         <strong>${escHTML(linea.nombre)}</strong>
         <small>${escHTML(linea.detalle || "")}</small>
@@ -205,12 +213,19 @@ function renderLlamadas(idContenedor) {
 
 function abrirEmergencias() {
   refrescarUbicacion();
+  $("#guia-heridos").classList.add("hidden");
+  $("#guia-sin-heridos").classList.add("hidden");
+  ["#btn-hay-heridos", "#btn-no-heridos"].forEach((b) => { $(b).classList.remove("activo"); $(b).setAttribute("aria-pressed", "false"); });
   $("#modal-emergencia").classList.add("active");
-  $("#modal-emergencia").scrollTop = 0;
+  document.body.classList.add("emergencia-abierta");
+  $("#btn-emergencias-viales").setAttribute("aria-expanded", "true");
+  $(".emergencia-hoja").scrollTop = 0;
 }
 
 function cerrarEmergencias() {
   $("#modal-emergencia").classList.remove("active");
+  document.body.classList.remove("emergencia-abierta");
+  $("#btn-emergencias-viales").setAttribute("aria-expanded", "false");
 }
 
 function mostrarGuiaEmergencia(hayHeridos) {
@@ -218,6 +233,8 @@ function mostrarGuiaEmergencia(hayHeridos) {
   $("#guia-sin-heridos").classList.toggle("hidden", hayHeridos);
   $("#btn-hay-heridos").classList.toggle("activo", hayHeridos);
   $("#btn-no-heridos").classList.toggle("activo", !hayHeridos);
+  $("#btn-hay-heridos").setAttribute("aria-pressed", String(hayHeridos));
+  $("#btn-no-heridos").setAttribute("aria-pressed", String(!hayHeridos));
 }
 
 /* ---------- Bienvenida: datos, ubicación y tipo de conductor ---------- */
@@ -295,6 +312,31 @@ async function activarUbicacion() {
 
 function mostrarBloqueInicio(cual) {
   ["datos", "tipo"].forEach((b) => $("#bloque-" + b).classList.toggle("hidden", b !== cual));
+  ["#inicio-resumen", "#inicio-indice"].forEach((s) => $(s).classList.toggle("hidden", cual !== "tipo"));   // v1.18.0
+  actualizarNotaInicio();
+}
+
+// v1.18.0: "Inicio" de la barra. Desde cualquier pantalla lleva a la bienvenida;
+// si ya está en la bienvenida, abre "Editar mis datos".
+function enBienvenida() {
+  return $("#view-inicio").classList.contains("active") && !$("#bloque-tipo").classList.contains("hidden");
+}
+
+function actualizarNotaInicio() {
+  $("#barra-inicio-nota").classList.toggle("hidden", !enBienvenida());
+}
+
+function irAInicioBarra() {
+  clearInterval(focoInterval);   // si estaba en la respiración, que no lo saque de aquí al terminar
+  if (enBienvenida()) {
+    precargarDatos();
+    mostrarBloqueInicio("datos");
+    window.scrollTo(0, 0);
+  } else if (state.conductor && state.identificacion && state.placa && state.correo && state.celular && ModLegal.vigente() && ubicacionPermitida()) {
+    volverABienvenida();
+  } else {
+    renderInicio();   // conductor nuevo o sin permiso de ubicación: completa sus datos
+  }
 }
 
 function precargarDatos() {
@@ -781,10 +823,11 @@ document.addEventListener("DOMContentLoaded", () => {
   renderInicio();
   actualizarBadgeCola();
 
-  // Emergencias viales: superposición oculta hasta que se toque el botón rojo
-  $("#btn-emergencias-viales").addEventListener("click", abrirEmergencias);
+  // Emergencias viales: ventana oculta hasta que se toque el botón central de la barra;
+  // se cierra con la X, tocando fuera o con el mismo botón
+  $("#btn-emergencias-viales").addEventListener("click", () => ($("#modal-emergencia").classList.contains("active") ? cerrarEmergencias() : abrirEmergencias()));
+  $("#modal-emergencia").addEventListener("click", (e) => { if (e.target === e.currentTarget) cerrarEmergencias(); });
   $("#btn-cerrar-emergencia-x").addEventListener("click", cerrarEmergencias);
-  $("#btn-volver-emergencia").addEventListener("click", cerrarEmergencias);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarEmergencias(); });
   $("#btn-hay-heridos").addEventListener("click", () => mostrarGuiaEmergencia(true));
   $("#btn-no-heridos").addEventListener("click", () => mostrarGuiaEmergencia(false));
@@ -792,7 +835,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Validación del conductor: cada tipo abre su propio menú
   $("#btn-guardar-datos").addEventListener("click", guardarDatos);
   $("#btn-activar-ubicacion").addEventListener("click", activarUbicacion);
-  $("#btn-editar-datos").addEventListener("click", () => { precargarDatos(); mostrarBloqueInicio("datos"); });
+  $("#btn-barra-inicio").addEventListener("click", irAInicioBarra);
   $("#btn-tipo-recurrente").addEventListener("click", () => elegirTipo("permanente"));
   $("#btn-tipo-ocasional").addEventListener("click", () => elegirTipo("ocasional"));
   $("#btn-volver-tipo").addEventListener("click", renderInicio);
